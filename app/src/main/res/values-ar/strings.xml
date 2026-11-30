@@ -258,4 +258,19 @@
     <string name="check_perm_action">السماح بالموقع</string>
     <string name="check_skip_gps">المتابعة بدون GPS</string>
     <string name="check_bt_action">تشغيل</string>
+
+    <!-- Écran « Trouvée ! » : la carte record à partager -->
+    <string name="victory_share">مشاركة إنجازي</string>
+    <string name="victory_share_text">وجدت سيارتي %1$s بفضل SpotMyCar 🚗✨</string>
+    <string name="victory_in">في %1$s</string>
+    <string name="victory_found_again">دون أن أضيع</string>
+    <string name="victory_seconds">%1$d ث</string>
+    <string name="victory_min_sec">%1$d د %2$02d</string>
+    <string name="victory_stat_search">للعثور عليها</string>
+    <string name="victory_stat_steps">خطوة</string>
+    <string name="victory_stat_parked">مركونة</string>
+    <string name="victory_record">🏆 رقم قياسي شخصي جديد!</string>
+    <string name="victory_faster_than">⚡ أسرع من %1$d%% من عمليات بحثك</string>
+    <string name="victory_first">🎉 أول سيارة تعثر عليها!</string>
+    <string name="splash_tagline_short">اعثر على سيارتك أينما كنت.</string>
 </resources>

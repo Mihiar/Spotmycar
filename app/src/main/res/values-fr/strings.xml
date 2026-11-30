@@ -258,4 +258,19 @@
     <string name="check_perm_action">Autoriser la position</string>
     <string name="check_skip_gps">Continuer sans GPS</string>
     <string name="check_bt_action">Activer</string>
+
+    <!-- Écran « Trouvée ! » : la carte record à partager -->
+    <string name="victory_share">Partager ma victoire</string>
+    <string name="victory_share_text">J\'ai retrouvé ma voiture %1$s grâce à SpotMyCar 🚗✨</string>
+    <string name="victory_in">en %1$s</string>
+    <string name="victory_found_again">sans tourner en rond</string>
+    <string name="victory_seconds">%1$d s</string>
+    <string name="victory_min_sec">%1$d min %2$02d</string>
+    <string name="victory_stat_search">pour la retrouver</string>
+    <string name="victory_stat_steps">pas</string>
+    <string name="victory_stat_parked">garée</string>
+    <string name="victory_record">🏆 Nouveau record personnel !</string>
+    <string name="victory_faster_than">⚡ Plus rapide que %1$d %% de vos recherches</string>
+    <string name="victory_first">🎉 Votre première voiture retrouvée !</string>
+    <string name="splash_tagline_short">Retrouvez votre voiture où que vous soyez.</string>
 </resources>
