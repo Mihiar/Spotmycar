@@ -275,4 +275,12 @@
     <string name="victory_faster_than">⚡ Faster than %1$d%% of your searches</string>
     <string name="victory_first">🎉 Your first car found!</string>
     <string name="splash_tagline_short">Find your car wherever you are.</string>
+
+    <!-- Radar de guidage (bips et vibrations) -->
+    <string name="radar_mute">Mute radar beeps</string>
+    <string name="radar_unmute">Turn radar beeps on</string>
+    <string name="radar_title">Guidance radar</string>
+    <string name="radar_description">Like parking sensors: beeps get faster as you get closer to your car, and the phone vibrates when you point the right way.</string>
+    <string name="radar_sound">Beeps</string>
+    <string name="radar_vibration">Vibrations</string>
 </resources>

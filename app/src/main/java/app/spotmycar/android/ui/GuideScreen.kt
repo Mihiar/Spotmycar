@@ -57,6 +57,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
+import app.spotmycar.android.location.ParkingRadar
+import kotlinx.coroutines.delay
 import app.spotmycar.android.R
 import app.spotmycar.android.data.FindSession
 import app.spotmycar.android.data.AppSettings
@@ -211,6 +215,38 @@ fun GuideScreen(
         uncertainty <= RELIABLE_METERS &&
         Reliability.grade(spot) == Reliability.Grade.HIGH
 
+    // Radar de recul : des bips (et petites vibrations) qui accélèrent en s'approchant,
+    // un long bip à l'arrivée, et un « tac-tac » quand le téléphone pointe vers la voiture.
+    val radar = remember { ParkingRadar(context) }
+    DisposableEffect(Unit) { onDispose { radar.release() } }
+    var radarSound by remember { mutableStateOf(settings.radarSound) }
+    val radarVibration = remember(resumeTick) { settings.radarVibration }
+    val radarDistance by rememberUpdatedState(if (arrived) null else distance)
+    val radarReliable by rememberUpdatedState(reliable)
+    val radarSoundNow by rememberUpdatedState(radarSound)
+    val radarVibrationNow by rememberUpdatedState(radarVibration)
+    LaunchedEffect(Unit) {
+        while (true) {
+            val d = radarDistance
+            if (d == null || (!radarSoundNow && !radarVibrationNow)) {
+                delay(400L)
+                continue
+            }
+            radar.beep(radarSoundNow, radarVibrationNow, radarReliable, close = d <= 10f)
+            delay(radar.intervalMillis(d, radarReliable))
+        }
+    }
+    LaunchedEffect(arrived) {
+        if (arrived) radar.arrived(radarSoundNow, radarVibrationNow) else radar.resetArrival()
+    }
+    LaunchedEffect(arrowAngle, reliable, arrived) {
+        radar.onDirection(
+            relativeAngle = if (compass != null && !arrived) arrowAngle else null,
+            reliable = reliable,
+            vibration = radarVibrationNow,
+        )
+    }
+
     // Les pas tournent en douceur, toujours par le plus court chemin.
     val arrow = remember { Animatable(0f) }
     LaunchedEffect(arrowAngle) {
@@ -238,6 +274,20 @@ fun GuideScreen(
             }
             Spacer(Modifier.width(4.dp))
             BarTitle(text = stringResource(R.string.guide_title))
+            Spacer(Modifier.weight(1f))
+            // Couper / remettre les bips du radar (les vibrations restent).
+            IconButton(
+                onClick = {
+                    radarSound = !radarSound
+                    settings.radarSound = radarSound
+                },
+            ) {
+                Icon(
+                    painter = painterResource(if (radarSound) R.drawable.ic_volume_on else R.drawable.ic_volume_off),
+                    contentDescription = stringResource(if (radarSound) R.string.radar_mute else R.string.radar_unmute),
+                    tint = if (radarSound) Smc.Blue else Smc.Dim,
+                )
+            }
         }
 
         // Ce qu'on sait de la place, puis la fiabilité (toujours visible pendant le guidage).
