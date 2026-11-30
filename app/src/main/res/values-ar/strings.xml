@@ -247,4 +247,15 @@
     <string name="arrived_title">وجدتها!</string>
     <string name="arrived_body">سيارتك هنا.</string>
     <string name="arrived_new">تسجيل سيارة أخرى</string>
+
+    <!-- Vérification avant la détection (GPS / Bluetooth allumés ?) -->
+    <string name="signal_gps_off">GPS مطفأ</string>
+    <string name="signal_bt_disabled">البلوتوث مطفأ</string>
+    <string name="check_gps_off_title">نظام GPS مطفأ</string>
+    <string name="check_gps_off_body">شغّله ليتمكن SpotMyCar من حفظ مكان سيارتك.</string>
+    <string name="check_gps_off_action">تشغيل GPS</string>
+    <string name="check_perm_body">اسمح بالوصول إلى الموقع ليتمكن SpotMyCar من حفظ مكان سيارتك.</string>
+    <string name="check_perm_action">السماح بالموقع</string>
+    <string name="check_skip_gps">المتابعة بدون GPS</string>
+    <string name="check_bt_action">تشغيل</string>
 </resources>

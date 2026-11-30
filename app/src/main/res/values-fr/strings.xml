@@ -247,4 +247,15 @@
     <string name="arrived_title">Trouvée !</string>
     <string name="arrived_body">Votre voiture est ici.</string>
     <string name="arrived_new">Enregistrer une autre voiture</string>
+
+    <!-- Vérification avant la détection (GPS / Bluetooth allumés ?) -->
+    <string name="signal_gps_off">GPS éteint</string>
+    <string name="signal_bt_disabled">Bluetooth éteint</string>
+    <string name="check_gps_off_title">Le GPS est éteint</string>
+    <string name="check_gps_off_body">Allumez-le pour que SpotMyCar enregistre l\'emplacement de votre voiture.</string>
+    <string name="check_gps_off_action">Activer le GPS</string>
+    <string name="check_perm_body">Autorisez la position pour que SpotMyCar enregistre l\'emplacement de votre voiture.</string>
+    <string name="check_perm_action">Autoriser la position</string>
+    <string name="check_skip_gps">Continuer sans GPS</string>
+    <string name="check_bt_action">Activer</string>
 </resources>

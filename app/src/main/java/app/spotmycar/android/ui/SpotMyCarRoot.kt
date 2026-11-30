@@ -25,6 +25,7 @@ import app.spotmycar.android.data.HistoryStore
 import app.spotmycar.android.data.ParkingSpot
 import app.spotmycar.android.data.ParkingStore
 import app.spotmycar.android.location.Barometer
+import app.spotmycar.android.location.DeviceCheck
 import app.spotmycar.android.location.LocationFetcher
 import app.spotmycar.android.location.PlaceNamer
 import app.spotmycar.android.location.Reliability
@@ -151,6 +152,21 @@ fun SpotMyCarRoot(
         }
     }
 
+    // Cherche la position pour la place notée à [savedAt] (relancé après activation du GPS).
+    fun startLocating(savedAt: Long) {
+        if (locating || !DeviceCheck.canLocate(context)) return
+        locating = true
+        scope.launch {
+            val fix = LocationFetcher.fetchSuspending(context, 7_000L)
+            if (fix != null) {
+                ParkingStore.update(context) { current ->
+                    if (current.savedAt == savedAt) current.withFix(fix) else current
+                }
+            }
+            locating = false
+        }
+    }
+
     // « Park my car » : la place est notée tout de suite, puis le téléphone écoute ses
     // capteurs (GPS, baromètre) pendant que l'écran « Détection automatique » s'affiche.
     val onParked: () -> Unit = {
@@ -171,18 +187,9 @@ fun SpotMyCarRoot(
             measuringPressure = false
         }
 
-        if (LocationFetcher.hasForegroundPermission(context)) {
-            locating = true
-            scope.launch {
-                val fix = LocationFetcher.fetchSuspending(context, 7_000L)
-                if (fix != null) {
-                    ParkingStore.update(context) { current ->
-                        if (current.savedAt == newSpot.savedAt) current.withFix(fix) else current
-                    }
-                }
-                locating = false
-            }
-        }
+        // On ne cherche que si le GPS peut vraiment répondre (autorisé ET allumé).
+        // Sinon l'écran « Détection » propose d'abord de l'activer.
+        if (DeviceCheck.canLocate(context)) startLocating(newSpot.savedAt)
     }
 
     Box(
@@ -206,6 +213,7 @@ fun SpotMyCarRoot(
                                 locating = locating,
                                 measuringPressure = measuringPressure,
                                 resumeTick = resumeTick,
+                                onLocationReady = { startLocating(parked.savedAt) },
                                 onFinished = {
                                     // Automatique par défaut ; le mode de secours seulement si la fiabilité est trop basse.
                                     if (screen == Screen.DETECT) {
