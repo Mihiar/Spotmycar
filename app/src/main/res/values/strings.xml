@@ -288,4 +288,18 @@
     <string name="guide_near_title">Very close!</string>
     <string name="guide_look_around">Look around you</string>
     <string name="guide_found_button">I can see it!</string>
+
+    <!-- Écran « Trouvée ! » : le reçu de retrouvailles -->
+    <string name="receipt_brand" translatable="false">SPOTMYCAR</string>
+    <string name="receipt_subtitle">Found-it receipt</string>
+    <string name="receipt_location">Location</string>
+    <string name="receipt_level">Level</string>
+    <string name="receipt_zone">Zone</string>
+    <string name="receipt_spot">Spot</string>
+    <string name="receipt_search">Search</string>
+    <string name="receipt_steps">Steps</string>
+    <string name="receipt_parked">Parked</string>
+    <string name="receipt_status">STATUS</string>
+    <string name="receipt_found">FOUND</string>
+    <string name="receipt_thanks">Thanks, drive safe!</string>
 </resources>

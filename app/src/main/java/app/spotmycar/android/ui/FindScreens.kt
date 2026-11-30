@@ -1,5 +1,21 @@
 package app.spotmycar.android.ui
 
+import android.app.Activity
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontFamily
+import androidx.core.view.WindowCompat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -65,19 +81,22 @@ import kotlin.math.sin
  * Guidage → Trouvée ! (sans écran de recherche intermédiaire)
  */
 
-private val CONFETTI_COLORS = listOf(
-    Color(0xFF1F6BFF), Color(0xFF8B6CF6), Color(0xFF60A5FA), Color(0xFFC4B5FD), Color(0xFF1D4ED8),
-)
+/** Le bleu de fond de l'écran « Trouvée ! » (reçu). Texte blanc lisible dessus (contraste > 4,5:1). */
+val ArrivedBlue = Color(0xFF1D4ED8)
 
-/** Couleur des phares allumés. */
-private val HEADLIGHT = Color(0xFFFFF1B8)
+private val PAPER = Color.White
+private val INK = Color(0xFF0F172A)
+private val INK_SOFT = Color(0xFF475569)
+private val DASH = Color(0xFF94A3B8)
+private val NOTE = Color(0xFFFDE68A)
 
 /**
- * « Trouvée ! » : le moment fort (règle du pic et de la fin).
- * 1. La voiture fait deux appels de phares et le téléphone vibre « bip-bip », comme une clé.
- * 2. Les confettis partent.
- * 3. La carte « record » : temps de recherche, pas, durée garée, et la ligne fierté.
- * 4. « Partager ma victoire » : une image prête pour WhatsApp / Instagram (sans l'adresse).
+ * « Trouvée ! » : le reçu de retrouvailles (maquette B2).
+ * 1. Le téléphone vibre « bip-bip », comme une clé de voiture.
+ * 2. Le reçu « sort » de la caisse : il glisse et apparaît.
+ * 3. Une ligne par information connue : lieu, niveau, zone, place, temps de recherche,
+ *    pas (seulement s'il y en a), durée garée. Les lignes vides ne s'affichent pas.
+ * 4. « Partager ma victoire » : l'image à partager reste celle d'avant, SANS l'adresse.
  */
 @Composable
 fun ArrivedScreen(spot: ParkingSpot, onDone: () -> Unit, onParkAnother: () -> Unit) {
@@ -85,205 +104,255 @@ fun ArrivedScreen(spot: ParkingSpot, onDone: () -> Unit, onParkAnother: () -> Un
     val result = remember(spot.savedAt) { FindSession.finish(context, spot) }
     val brag = remember(result) { VictoryCard.brag(context, result) }
 
-    val lights = remember { Animatable(0f) }
-    val burst = remember { Animatable(0f) }
+    // Icônes claires dans la barre d'état et la barre de navigation, sur le fond bleu.
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val window = (view.context as? Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        val lightStatus = controller?.isAppearanceLightStatusBars
+        val lightNav = controller?.isAppearanceLightNavigationBars
+        controller?.isAppearanceLightStatusBars = false
+        controller?.isAppearanceLightNavigationBars = false
+        onDispose {
+            if (lightStatus != null) controller?.isAppearanceLightStatusBars = lightStatus
+            if (lightNav != null) controller?.isAppearanceLightNavigationBars = lightNav
+        }
+    }
+
+    val printed = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         Haptics.carChirp(context)
-        repeat(2) {
-            lights.animateTo(1f, tween(durationMillis = 110))
-            lights.animateTo(0.1f, tween(durationMillis = 260))
-        }
-        // Les phares restent doucement allumés, puis les confettis.
-        lights.animateTo(0.45f, tween(durationMillis = 300))
+        delay(150L)
+        printed.animateTo(1f, tween(durationMillis = 650, easing = FastOutSlowInEasing))
     }
-    LaunchedEffect(Unit) {
-        delay(650L)
-        burst.animateTo(1f, tween(durationMillis = 900, easing = FastOutSlowInEasing))
-    }
-    val pop = rememberPop()
-    val garage = SpotText.garageLine(context, spot)
+
     val placeName = spot.placeName.takeUnless { it.isBlank() || PlaceNamer.isPlusCode(it) }
+    val labelLocation = stringResource(R.string.receipt_location)
+    val labelLevel = stringResource(R.string.receipt_level)
+    val labelZone = stringResource(R.string.receipt_zone)
+    val labelSpot = stringResource(R.string.receipt_spot)
+    val labelSearch = stringResource(R.string.receipt_search)
+    val labelSteps = stringResource(R.string.receipt_steps)
+    val labelParked = stringResource(R.string.receipt_parked)
+    val rows = remember(spot, result) {
+        buildList {
+            if (placeName != null) add(labelLocation to placeName)
+            if (spot.level.isNotBlank()) add(labelLevel to spot.level)
+            if (spot.zone.isNotBlank()) add(labelZone to spot.zone)
+            if (spot.place.isNotBlank()) add(labelSpot to spot.place)
+            result.searchMillis?.let { add(labelSearch to VictoryCard.shortDuration(context, it)) }
+            // « 0 pas » ressemble à un bug : la ligne n'apparaît que s'il y a des pas.
+            result.steps?.takeIf { it > 0 }?.let { add(labelSteps to it.toString()) }
+            add(labelParked to SpotText.duration(context, result.parkedMillis))
+        }
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(ArrivedBlue)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 24.dp)
             .padding(top = 28.dp, bottom = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(210.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val progress = burst.value
-                if (progress > 0f) {
-                    val piece = Size(10.dp.toPx(), 5.dp.toPx())
-                    for (i in 0 until 16) {
-                        val angle = i / 16f * 2f * PI.toFloat() + 0.2f
-                        val distance = (60f + (46f + (i % 3) * 12f) * progress).dp.toPx()
-                        val x = center.x + cos(angle) * distance
-                        val y = center.y + sin(angle) * distance * 0.92f
-                        rotate(degrees = angle * 57f + progress * 140f, pivot = Offset(x, y)) {
-                            drawRoundRect(
-                                color = CONFETTI_COLORS[i % CONFETTI_COLORS.size].copy(alpha = (progress * 4f).coerceIn(0f, 1f)),
-                                topLeft = Offset(x - piece.width / 2f, y - piece.height / 2f),
-                                size = piece,
-                                cornerRadius = CornerRadius(2.dp.toPx()),
-                            )
-                        }
-                    }
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .scale(pop)
-                    .shadow(16.dp, CircleShape, clip = false, ambientColor = Smc.Blue, spotColor = Smc.Blue)
-                    .size(140.dp)
-                    .clip(CircleShape)
-                    .background(Smc.BlueSoft),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_car),
-                    contentDescription = null,
-                    tint = Smc.Blue,
-                    modifier = Modifier.size(80.dp),
-                )
-            }
-            // Les phares : deux halos posés sur les phares de l'icône (x 6,5 et 17,5 sur 24, y 14,5).
-            Canvas(modifier = Modifier.scale(pop).size(80.dp)) {
-                val glow = lights.value
-                if (glow > 0f) {
-                    val unit = size.width / 24f
-                    val radius = 9f * unit * (0.7f + 0.6f * glow)
-                    listOf(6.5f, 17.5f).forEach { hx ->
-                        val c = Offset(hx * unit, 14.5f * unit)
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(Color.White.copy(alpha = glow), HEADLIGHT.copy(alpha = 0.9f * glow), Color.Transparent),
-                                center = c,
-                                radius = radius,
-                            ),
-                            radius = radius,
-                            center = c,
-                        )
-                    }
-                }
-            }
-        }
-
         Text(
             text = stringResource(R.string.arrived_title),
-            color = Smc.Text,
+            color = Color.White,
             fontFamily = Jakarta,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 30.sp,
+            fontSize = 34.sp,
         )
-        Spacer(Modifier.height(4.dp))
-        Text(text = stringResource(R.string.arrived_body), color = Smc.Muted, fontSize = 16.sp)
-
-        // La carte « record ».
-        Spacer(Modifier.height(18.dp))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .shadow(12.dp, RoundedCornerShape(24.dp), clip = false, ambientColor = Smc.Blue, spotColor = Smc.Blue)
-                .clip(RoundedCornerShape(24.dp))
-                .background(Smc.BlueGradient)
-                .padding(horizontal = 12.dp, vertical = 18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                result.searchMillis?.let {
-                    VictoryStat(VictoryCard.shortDuration(context, it), stringResource(R.string.victory_stat_search), Modifier.weight(1f))
-                }
-                result.steps?.let {
-                    VictoryStat(it.toString(), stringResource(R.string.victory_stat_steps), Modifier.weight(1f))
-                }
-                VictoryStat(SpotText.duration(context, result.parkedMillis), stringResource(R.string.victory_stat_parked), Modifier.weight(1f))
-            }
-            if (brag != null) {
-                Spacer(Modifier.height(14.dp))
-                Text(
-                    text = brag,
-                    color = HEADLIGHT,
-                    fontFamily = Jakarta,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .clip(SmcPillShape)
-                        .background(Color.White.copy(alpha = 0.14f))
-                        .padding(horizontal = 14.dp, vertical = 7.dp),
-                )
-            }
-        }
-
-        // L'endroit, en petit : il ne part jamais dans le partage.
-        if (placeName != null || garage.isNotBlank()) {
-            Spacer(Modifier.height(12.dp))
-            SmcCard(modifier = Modifier.fillMaxWidth(), padding = 0.dp) {
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    if (placeName != null) {
-                        SummaryRow(icon = painterResource(R.drawable.ic_parking), text = placeName, tile = false)
-                    }
-                    if (garage.isNotBlank()) {
-                        SummaryRow(
-                            icon = rememberVectorPainter(Icons.Filled.LocationOn),
-                            text = garage,
-                            tile = false,
-                        )
-                    }
-                }
-            }
-        }
 
         Spacer(Modifier.height(22.dp))
-        PrimaryButton(
-            text = stringResource(R.string.victory_share),
-            icon = rememberVectorPainter(Icons.Filled.Share),
-            onClick = { VictoryCard.share(context, result) },
-        )
-        Spacer(Modifier.height(10.dp))
-        GhostButton(
+        Column(
+            modifier = Modifier
+                .widthIn(max = 320.dp)
+                .fillMaxWidth()
+                .graphicsLayer {
+                    alpha = printed.value
+                    translationY = (1f - printed.value) * -48.dp.toPx()
+                    rotationZ = -1.5f * printed.value
+                },
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                    .background(PAPER)
+                    .padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = stringResource(R.string.receipt_brand),
+                        color = INK,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        letterSpacing = 2.sp,
+                    )
+                    Text(
+                        text = stringResource(R.string.receipt_subtitle),
+                        color = INK_SOFT,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 12.sp,
+                    )
+                }
+                ReceiptDivider()
+                rows.forEach { (label, value) -> ReceiptRow(label, value) }
+                ReceiptDivider()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.receipt_status),
+                        color = INK,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                    )
+                    Text(
+                        text = stringResource(R.string.receipt_found),
+                        color = ArrivedBlue,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                    )
+                }
+                ReceiptDivider()
+                Text(
+                    text = stringResource(R.string.receipt_thanks),
+                    color = INK_SOFT,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            // Le bord dentelé du ticket.
+            Canvas(modifier = Modifier.fillMaxWidth().height(10.dp)) {
+                val tooth = 14.dp.toPx()
+                val count = (size.width / tooth).toInt().coerceAtLeast(1)
+                val step = size.width / count
+                val path = Path().apply {
+                    moveTo(0f, 0f)
+                    for (i in 0 until count) {
+                        lineTo(i * step + step / 2f, size.height)
+                        lineTo((i + 1) * step, 0f)
+                    }
+                    close()
+                }
+                drawPath(path, PAPER)
+            }
+        }
+
+        if (brag != null) {
+            Spacer(Modifier.height(20.dp))
+            Text(
+                text = brag,
+                color = NOTE,
+                fontFamily = Jakarta,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        Spacer(Modifier.height(32.dp))
+        ReceiptButton(
             text = stringResource(R.string.action_done),
             onClick = onDone,
-            modifier = Modifier.fillMaxWidth(),
-            textColor = Smc.Text,
+            container = Color.White,
+            content = ArrivedBlue,
         )
-        TextButton(onClick = onParkAnother, modifier = Modifier.padding(top = 4.dp)) {
+        Spacer(Modifier.height(12.dp))
+        ReceiptButton(
+            text = stringResource(R.string.victory_share),
+            onClick = { VictoryCard.share(context, result) },
+            container = Color.Transparent,
+            content = Color.White,
+            border = Color(0xFF93C5FD),
+            icon = rememberVectorPainter(Icons.Filled.Share),
+        )
+        TextButton(onClick = onParkAnother, modifier = Modifier.padding(top = 6.dp)) {
             Text(
                 text = stringResource(R.string.arrived_new),
-                color = Smc.Blue,
-                fontSize = 13.sp,
+                color = Color.White,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
             )
         }
     }
 }
 
-/** Un chiffre de la carte record : grand chiffre blanc, petit libellé dessous. */
+/** Une ligne du reçu : libellé à gauche, valeur en gras à droite (inversé en arabe). */
 @Composable
-private fun VictoryStat(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = value,
-            color = Color.White,
-            fontFamily = Jakarta,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 22.sp,
-            maxLines = 1,
-            textAlign = TextAlign.Center,
-        )
+private fun ReceiptRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
             text = label,
-            color = Color.White.copy(alpha = 0.8f),
-            fontSize = 12.sp,
-            textAlign = TextAlign.Center,
+            color = INK,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 14.sp,
+            modifier = Modifier.weight(1f, fill = false),
         )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = value,
+            color = INK,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            textAlign = TextAlign.End,
+            maxLines = 2,
+        )
+    }
+}
+
+/** Les pointillés qui séparent les blocs du reçu. */
+@Composable
+private fun ReceiptDivider() {
+    Canvas(modifier = Modifier.fillMaxWidth().height(2.dp)) {
+        drawLine(
+            color = DASH,
+            start = Offset(0f, size.height / 2f),
+            end = Offset(size.width, size.height / 2f),
+            strokeWidth = 1.5.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())),
+        )
+    }
+}
+
+/** Bouton plein écran de l'écran « Trouvée ! » (fond bleu : couleurs propres à cet écran). */
+@Composable
+private fun ReceiptButton(
+    text: String,
+    onClick: () -> Unit,
+    container: Color,
+    content: Color,
+    border: Color? = null,
+    icon: Painter? = null,
+) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 54.dp),
+        shape = RoundedCornerShape(16.dp),
+        border = border?.let { BorderStroke(1.5.dp, it) },
+        colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
+    ) {
+        if (icon != null) {
+            Icon(painter = icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text = text, fontFamily = Jakarta, fontWeight = FontWeight.Bold, fontSize = 17.sp)
     }
 }

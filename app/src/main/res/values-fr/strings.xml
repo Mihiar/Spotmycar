@@ -286,4 +286,17 @@
     <string name="guide_near_title">Tout près !</string>
     <string name="guide_look_around">Regardez autour de vous</string>
     <string name="guide_found_button">Je la vois !</string>
+
+    <!-- Écran « Trouvée ! » : le reçu de retrouvailles -->
+    <string name="receipt_subtitle">Reçu de retrouvailles</string>
+    <string name="receipt_location">Lieu</string>
+    <string name="receipt_level">Niveau</string>
+    <string name="receipt_zone">Zone</string>
+    <string name="receipt_spot">Place</string>
+    <string name="receipt_search">Recherche</string>
+    <string name="receipt_steps">Pas</string>
+    <string name="receipt_parked">Stationnement</string>
+    <string name="receipt_status">STATUT</string>
+    <string name="receipt_found">RETROUVÉE</string>
+    <string name="receipt_thanks">Merci et bonne route !</string>
 </resources>
