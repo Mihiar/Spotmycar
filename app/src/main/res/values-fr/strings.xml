@@ -281,4 +281,9 @@
     <string name="radar_description">Comme un radar de recul : les bips accélèrent quand vous approchez de la voiture, et le téléphone vibre quand vous pointez dans la bonne direction.</string>
     <string name="radar_sound">Bips</string>
     <string name="radar_vibration">Vibrations</string>
+
+    <!-- Sonar « tout près » -->
+    <string name="guide_near_title">Tout près !</string>
+    <string name="guide_look_around">Regardez autour de vous</string>
+    <string name="guide_found_button">Je la vois !</string>
 </resources>

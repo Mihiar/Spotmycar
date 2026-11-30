@@ -61,6 +61,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberUpdatedState
 import app.spotmycar.android.location.ParkingRadar
 import kotlinx.coroutines.delay
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlin.math.cos
 import app.spotmycar.android.R
 import app.spotmycar.android.data.FindSession
 import app.spotmycar.android.data.AppSettings
@@ -236,9 +240,6 @@ fun GuideScreen(
             delay(radar.intervalMillis(d, radarReliable))
         }
     }
-    LaunchedEffect(arrived) {
-        if (arrived) radar.arrived(radarSoundNow, radarVibrationNow) else radar.resetArrival()
-    }
     LaunchedEffect(arrowAngle, reliable, arrived) {
         radar.onDirection(
             relativeAngle = if (compass != null && !arrived) arrowAngle else null,
@@ -325,7 +326,11 @@ fun GuideScreen(
 
         // Les pas vers la voiture (ou les ondes, sans GPS).
         Spacer(Modifier.height(10.dp))
-        if (arrowAngle != null && !arrived) {
+        if (arrived) {
+            // Tout près : le GPS ne sait plus dire de quel côté. Le sonar le dit honnêtement,
+            // et chaque tour du faisceau fait « ping » (et vibre).
+            SonarDisk(onPing = { radar.sonarPing(radarSoundNow, radarVibrationNow) })
+        } else if (arrowAngle != null) {
             FootstepTrail(angle = arrow.value, dimmed = !reliable)
         } else {
             PinRings(inward = true, color = Smc.Violet, modifier = Modifier.size(220.dp)) {
@@ -333,7 +338,17 @@ fun GuideScreen(
             }
         }
 
-        if (distance != null) {
+        if (arrived) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.guide_near_title),
+                color = Smc.Text,
+                fontFamily = Jakarta,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 34.sp,
+                lineHeight = 40.sp,
+            )
+        } else if (distance != null) {
             Spacer(Modifier.height(4.dp))
             Text(
                 text = formatDistance(distance),
@@ -391,7 +406,7 @@ fun GuideScreen(
         Spacer(Modifier.height(20.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (arrived) {
-                PrimaryButton(text = stringResource(R.string.guide_arrived_button), onClick = onArrived)
+                PrimaryButton(text = stringResource(R.string.guide_found_button), onClick = onArrived)
             } else if (spot.hasCoordinates) {
                 PrimaryButton(
                     text = stringResource(R.string.guide_maps),
@@ -425,6 +440,99 @@ fun GuideScreen(
                 }
             }
         }
+    }
+}
+
+/** Couleur du faisceau du sonar. */
+private val SONAR = Color(0xFF7DD3FC)
+
+/** Durée d'un tour du faisceau (et donc entre deux « ping »). */
+private const val SONAR_TURN_MS = 2_400
+
+/**
+ * Le sonar « tout près » : un disque bleu nuit, un faisceau qui tourne, une onde qui part
+ * du centre et la voiture qui s'illumine. [onPing] est appelé au début de chaque tour,
+ * en même temps que l'onde : le son et l'image restent synchronisés.
+ */
+@Composable
+private fun SonarDisk(onPing: () -> Unit) {
+    val currentOnPing by rememberUpdatedState(onPing)
+    val turn = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            currentOnPing()
+            turn.snapTo(0f)
+            turn.animateTo(1f, tween(durationMillis = SONAR_TURN_MS, easing = LinearEasing))
+        }
+    }
+    val progress = turn.value
+    Box(
+        modifier = Modifier
+            .padding(vertical = 6.dp)
+            .size(250.dp)
+            .shadow(24.dp, CircleShape, clip = false, ambientColor = Smc.Blue, spotColor = Smc.Blue),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val r = size.minDimension / 2f
+            val c = center
+            // Le fond.
+            drawCircle(
+                brush = Brush.radialGradient(listOf(Color(0xFF1E40AF), Color(0xFF0B1739)), center = c, radius = r),
+                radius = r,
+            )
+            // La grille : trois cercles et une croix, très discrets.
+            listOf(0.34f, 0.67f, 0.98f).forEach { f ->
+                drawCircle(color = Color.White.copy(alpha = 0.12f), radius = r * f, style = Stroke(1.dp.toPx()))
+            }
+            drawLine(Color.White.copy(alpha = 0.07f), Offset(c.x - r, c.y), Offset(c.x + r, c.y), 1.dp.toPx())
+            drawLine(Color.White.copy(alpha = 0.07f), Offset(c.x, c.y - r), Offset(c.x, c.y + r), 1.dp.toPx())
+
+            // Le faisceau : une traînée qui s'efface derrière la ligne.
+            val head = progress * 360f - 90f
+            val trail = 30
+            for (k in 0 until trail) {
+                drawArc(
+                    color = SONAR.copy(alpha = 0.32f * (1f - k / trail.toFloat())),
+                    startAngle = head - (k + 1) * 2f,
+                    sweepAngle = 2.2f,
+                    useCenter = true,
+                    topLeft = Offset(c.x - r, c.y - r),
+                    size = Size(r * 2f, r * 2f),
+                )
+            }
+            val rad = Math.toRadians(head.toDouble())
+            drawLine(
+                color = SONAR.copy(alpha = 0.9f),
+                start = c,
+                end = Offset(c.x + r * cos(rad).toFloat(), c.y + r * sin(rad).toFloat()),
+                strokeWidth = 2.dp.toPx(),
+            )
+
+            // L'onde du « ping », qui part du centre.
+            drawCircle(
+                color = SONAR.copy(alpha = 0.55f * (1f - progress)),
+                radius = r * progress,
+                style = Stroke(2.dp.toPx()),
+            )
+
+            // La voiture s'illumine au moment du ping, puis reste doucement éclairée.
+            val glow = 0.18f + 0.6f * (1f - progress) * (1f - progress)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(SONAR.copy(alpha = glow), Color.Transparent),
+                    center = c,
+                    radius = r * 0.42f,
+                ),
+                radius = r * 0.42f,
+            )
+        }
+        Icon(
+            painter = painterResource(R.drawable.ic_car),
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(58.dp),
+        )
     }
 }
 
@@ -623,7 +731,7 @@ private fun guideStatus(
     !spot.hasCoordinates -> stringResource(R.string.guide_follow_landmarks)
     !hasPermission -> stringResource(R.string.guide_need_location)
     position == null || bearing == null -> stringResource(R.string.guide_follow_landmarks)
-    arrived -> stringResource(R.string.guide_arrived)
+    arrived -> stringResource(R.string.guide_look_around)
     hasCompass -> stringResource(R.string.guide_follow_steps)
     else -> stringResource(R.string.guide_direction_no_compass, stringResource(DIRECTIONS[Guidance.octant(bearing)]))
 }

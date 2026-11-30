@@ -281,4 +281,9 @@
     <string name="radar_description">مثل حساسات الركن: يتسارع الصفير كلما اقتربت من سيارتك، ويهتز الهاتف عندما توجّهه في الاتجاه الصحيح.</string>
     <string name="radar_sound">الصفير</string>
     <string name="radar_vibration">الاهتزاز</string>
+
+    <!-- Sonar « tout près » -->
+    <string name="guide_near_title">قريبة جداً!</string>
+    <string name="guide_look_around">انظر حولك</string>
+    <string name="guide_found_button">أراها!</string>
 </resources>
