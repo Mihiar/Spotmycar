@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.spotmycar.android.R
+import app.spotmycar.android.data.FindSession
 import app.spotmycar.android.data.AppSettings
 import app.spotmycar.android.data.ParkingSpot
 import app.spotmycar.android.location.Barometer
@@ -110,6 +111,15 @@ fun GuideScreen(
     var stepPermissionTick by remember { mutableIntStateOf(0) }
     val stepsGranted = remember(stepPermissionTick, resumeTick) { StepCounter.hasPermission(context) }
     val stepGate = rememberPermissionGate(Manifest.permission.ACTIVITY_RECOGNITION) { stepPermissionTick += 1 }
+
+    // Pour l'écran « Trouvée ! » : durée de la recherche et nombre de pas.
+    LaunchedEffect(spot.savedAt) { FindSession.start(spot) }
+    LaunchedEffect(stepsGranted) {
+        if (stepsGranted && stepsAvailable) {
+            FindSession.stepsAvailable()
+            StepCounter.steps(context).collect { FindSession.addStep() }
+        }
+    }
 
     /**
      * Où suis-je ? Une cascade du plus sûr au moins sûr (GPS précis, puis les pas,

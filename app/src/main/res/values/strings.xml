@@ -259,4 +259,20 @@
     <string name="check_perm_action">Allow location</string>
     <string name="check_skip_gps">Continue without GPS</string>
     <string name="check_bt_action">Turn on</string>
+
+    <!-- Écran « Trouvée ! » : la carte record à partager -->
+    <string name="victory_share_link" translatable="false">https://github.com/Mihiar/spotmycar/releases/latest/download/SpotMyCar.apk</string>
+    <string name="victory_share">Share my win</string>
+    <string name="victory_share_text">I found my car %1$s with SpotMyCar 🚗✨</string>
+    <string name="victory_in">in %1$s</string>
+    <string name="victory_found_again">without going round in circles</string>
+    <string name="victory_seconds">%1$d s</string>
+    <string name="victory_min_sec">%1$d min %2$02d</string>
+    <string name="victory_stat_search">to find it</string>
+    <string name="victory_stat_steps">steps</string>
+    <string name="victory_stat_parked">parked</string>
+    <string name="victory_record">🏆 New personal record!</string>
+    <string name="victory_faster_than">⚡ Faster than %1$d%% of your searches</string>
+    <string name="victory_first">🎉 Your first car found!</string>
+    <string name="splash_tagline_short">Find your car wherever you are.</string>
 </resources>

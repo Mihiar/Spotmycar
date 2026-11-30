@@ -22,6 +22,8 @@
 
     <!-- Reprogrammer les alertes après un redémarrage du téléphone. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Vibration « bip-bip » quand on retrouve la voiture (aucune fenêtre d'autorisation). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- Rien n'est obligatoire : l'app reste installable sur tous les téléphones. -->
     <uses-feature

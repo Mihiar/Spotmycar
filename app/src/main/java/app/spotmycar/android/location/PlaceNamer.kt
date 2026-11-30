@@ -59,7 +59,8 @@ object PlaceNamer {
         val featureIsUseful = !feature.isNullOrBlank() &&
             feature.any { it.isLetter() } &&
             feature != street &&
-            feature != address.subThoroughfare
+            feature != address.subThoroughfare &&
+            !isPlusCode(feature)
         return when {
             featureIsUseful -> feature
             !street.isNullOrBlank() -> street
@@ -67,4 +68,9 @@ object PlaceNamer {
             else -> address.locality
         }?.take(40)
     }
+
+    /** « V44V+G7C » : un Plus Code de Google, illisible pour les gens. */
+    private val PLUS_CODE = Regex("[23456789CFGHJMPQRVWX]{2,8}\\+[23456789CFGHJMPQRVWX]*", RegexOption.IGNORE_CASE)
+
+    fun isPlusCode(text: String): Boolean = PLUS_CODE.containsMatchIn(text)
 }
