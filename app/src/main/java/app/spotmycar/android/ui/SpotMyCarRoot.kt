@@ -195,7 +195,8 @@ fun SpotMyCarRoot(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Smc.Background),
+            // L'écran « Trouvée ! » est bleu jusque sous les barres du système.
+            .background(if (screen == Screen.ARRIVED) ArrivedBlue else Smc.Background),
     ) {
         Column(
             modifier = Modifier
