@@ -1,14 +1,20 @@
 package app.spotmycar.android.location
 
 import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFormat
 import android.media.AudioManager
+import android.media.AudioTrack
 import android.media.ToneGenerator
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.ln
+import kotlin.math.sin
 
 /**
  * Le « radar de recul » du guidage, comme les capteurs de stationnement d'une voiture :
@@ -70,6 +76,15 @@ class ParkingRadar(context: Context) {
         if (vibration) vibrate(longArrayOf(0L, 70L, 90L, 70L, 90L, 220L), intArrayOf(0, 255, 0, 255, 0, 255))
     }
 
+    /**
+     * « Ping » de sonar, quand on est tout près : un son pur qui s'éteint doucement,
+     * avec un petit écho, et une vibration légère. Joué à chaque tour du faisceau.
+     */
+    fun sonarPing(sound: Boolean, vibration: Boolean) {
+        if (sound && canMakeSound()) playPing()
+        if (vibration) vibrate(longArrayOf(0L, 22L, 160L, 12L), intArrayOf(0, 160, 0, 70))
+    }
+
     /** On repart de la voiture (ex. fausse alerte) : l'arrivée pourra rejouer. */
     fun resetArrival() {
         arrivalPlayed = false
@@ -100,6 +115,8 @@ class ParkingRadar(context: Context) {
     val isAligned: Boolean get() = aligned
 
     fun release() {
+        pingTrack?.release()
+        pingTrack = null
         loud?.release()
         soft?.release()
         loud = null
@@ -121,6 +138,60 @@ class ParkingRadar(context: Context) {
         }
     } catch (e: RuntimeException) {
         null
+    }
+
+    private var pingTrack: AudioTrack? = null
+
+    /** Le son du ping, calculé une seule fois puis rejoué (aucun fichier audio). */
+    private fun playPing() {
+        try {
+            val track = pingTrack ?: buildPing().also { pingTrack = it } ?: return
+            track.stop()
+            track.reloadStaticData()
+            track.play()
+        } catch (e: Exception) {
+            // Pas de son : ce n'est qu'un bonus.
+        }
+    }
+
+    private fun buildPing(): AudioTrack? {
+        val rate = 44_100
+        val total = (rate * 0.9f).toInt()
+        val samples = ShortArray(total)
+        // Le ping, puis son écho 0,22 s plus tard, plus faible.
+        addTone(samples, rate, startSec = 0f, freq = 1_320f, gain = 0.55f)
+        addTone(samples, rate, startSec = 0.22f, freq = 1_320f, gain = 0.18f)
+        val attributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        val format = AudioFormat.Builder()
+            .setSampleRate(rate)
+            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+            .build()
+        val track = AudioTrack.Builder()
+            .setAudioAttributes(attributes)
+            .setAudioFormat(format)
+            .setBufferSizeInBytes(total * 2)
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .build()
+        track.write(samples, 0, samples.size)
+        return track
+    }
+
+    /** Ajoute une note pure qui monte vite (5 ms) puis s'éteint lentement. */
+    private fun addTone(out: ShortArray, rate: Int, startSec: Float, freq: Float, gain: Float) {
+        val start = (startSec * rate).toInt()
+        for (i in start until out.size) {
+            val t = (i - start).toFloat() / rate
+            val attack = (t / 0.005f).coerceAtMost(1f)
+            val envelope = attack * exp(-t * 6.5f)
+            // Une touche d'harmonique pour un son plus « sonar », moins « bip ».
+            val wave = sin(2.0 * PI * freq * t) * 0.85 + sin(2.0 * PI * freq * 2.01 * t) * 0.15
+            val value = out[i] + (wave * envelope * gain * Short.MAX_VALUE).toInt()
+            out[i] = value.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+        }
     }
 
     private fun alignBuzz() {

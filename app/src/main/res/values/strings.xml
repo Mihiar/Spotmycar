@@ -283,4 +283,9 @@
     <string name="radar_description">Like parking sensors: beeps get faster as you get closer to your car, and the phone vibrates when you point the right way.</string>
     <string name="radar_sound">Beeps</string>
     <string name="radar_vibration">Vibrations</string>
+
+    <!-- Sonar « tout près » -->
+    <string name="guide_near_title">Very close!</string>
+    <string name="guide_look_around">Look around you</string>
+    <string name="guide_found_button">I can see it!</string>
 </resources>
