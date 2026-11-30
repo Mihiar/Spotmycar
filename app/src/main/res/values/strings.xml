@@ -248,4 +248,15 @@
     <string name="arrived_title">Found!</string>
     <string name="arrived_body">Your car is here.</string>
     <string name="arrived_new">Save another car</string>
+
+    <!-- Vérification avant la détection (GPS / Bluetooth allumés ?) -->
+    <string name="signal_gps_off">GPS turned off</string>
+    <string name="signal_bt_disabled">Bluetooth turned off</string>
+    <string name="check_gps_off_title">Your GPS is off</string>
+    <string name="check_gps_off_body">Turn it on so SpotMyCar can record where your car is.</string>
+    <string name="check_gps_off_action">Turn on GPS</string>
+    <string name="check_perm_body">Allow location so SpotMyCar can record where your car is.</string>
+    <string name="check_perm_action">Allow location</string>
+    <string name="check_skip_gps">Continue without GPS</string>
+    <string name="check_bt_action">Turn on</string>
 </resources>

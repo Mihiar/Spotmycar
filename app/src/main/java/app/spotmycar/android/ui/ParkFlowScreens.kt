@@ -1,5 +1,12 @@
 package app.spotmycar.android.ui
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -69,6 +76,17 @@ import app.spotmycar.android.location.Reliability
 import app.spotmycar.android.ui.theme.Jakarta
 import app.spotmycar.android.ui.theme.Smc
 import app.spotmycar.android.util.SpotText
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import app.spotmycar.android.location.DeviceCheck
+import app.spotmycar.android.util.Actions
+import com.google.android.gms.common.api.ResolvableApiException
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.LocationSettingsRequest
+import com.google.android.gms.location.Priority
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -189,7 +207,11 @@ private fun CoreSpiral(color: Color, converge: Boolean) {
 
 /**
  * « Détection automatique… » : on montre ce que le téléphone capte vraiment
- * (GPS, Bluetooth de la voiture, baromètre). Dès que tout a répondu, on passe à la suite.
+ * (GPS, Bluetooth de la voiture, baromètre).
+ *
+ * Avant tout, on vérifie que le GPS est autorisé ET allumé. Sinon on propose de
+ * l'activer, et on ne passe PAS au mode de secours (photo) tant que l'utilisateur
+ * n'a pas activé le GPS ou choisi « Continuer sans GPS ».
  */
 @Composable
 fun DetectScreen(
@@ -197,20 +219,79 @@ fun DetectScreen(
     locating: Boolean,
     measuringPressure: Boolean,
     resumeTick: Int,
+    onLocationReady: () -> Unit,
     onFinished: () -> Unit,
 ) {
     val context = LocalContext.current
-    val autoSaveReady = remember(resumeTick) { BluetoothHelper.isAutoSaveReady(context) }
-    val hasPermission = remember(resumeTick) { LocationFetcher.hasForegroundPermission(context) }
+    /** Incrémenté au retour d'une fenêtre système (activer le GPS, le Bluetooth…). */
+    var recheck by remember { mutableIntStateOf(0) }
+    val autoSaveReady = remember(resumeTick, recheck) { BluetoothHelper.isAutoSaveReady(context) }
+    val bluetoothOn = remember(resumeTick, recheck) { DeviceCheck.isBluetoothOn(context) }
+    val hasPermission = remember(resumeTick, recheck) { LocationFetcher.hasForegroundPermission(context) }
+    val locationOn = remember(resumeTick, recheck) { DeviceCheck.isLocationOn(context) }
+    var skippedGps by rememberSaveable { mutableStateOf(false) }
     val currentOnFinished by rememberUpdatedState(onFinished)
+    val currentOnLocationReady by rememberUpdatedState(onLocationReady)
 
-    val done = !locating && !measuringPressure
+    val gpsUsable = hasPermission && locationOn
+    /** Le GPS manque et l'utilisateur n'a pas encore choisi : on attend. */
+    val gpsBlocked = !gpsUsable && !skippedGps
+
+    // Le GPS vient d'être autorisé ou allumé : on lance la recherche.
+    LaunchedEffect(gpsUsable) {
+        if (gpsUsable) currentOnLocationReady()
+    }
+
+    val done = !locating && !measuringPressure && !gpsBlocked
     LaunchedEffect(done) {
         if (done) {
             // On laisse le temps de lire le résultat avant de changer d'écran.
             delay(1_600L)
             currentOnFinished()
         }
+    }
+
+    // Les fenêtres système pour allumer le GPS et le Bluetooth.
+    val locationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult(),
+    ) { recheck++ }
+    val bluetoothLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { recheck++ }
+    val permissionGate = rememberPermissionGate(
+        Manifest.permission.ACCESS_FINE_LOCATION,
+        Manifest.permission.ACCESS_COARSE_LOCATION,
+    ) { recheck++ }
+
+    val askLocationOn: () -> Unit = {
+        val request = LocationSettingsRequest.Builder()
+            .addLocationRequest(LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1_000L).build())
+            .setAlwaysShow(true)
+            .build()
+        LocationServices.getSettingsClient(context)
+            .checkLocationSettings(request)
+            .addOnSuccessListener { recheck++ }
+            .addOnFailureListener { error ->
+                // La petite fenêtre « Activer la localisation ? » de Google, en un geste.
+                val opened = error is ResolvableApiException && try {
+                    locationLauncher.launch(IntentSenderRequest.Builder(error.resolution).build())
+                    true
+                } catch (e: Exception) {
+                    false
+                }
+                if (!opened) Actions.openLocationSettings(context)
+            }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun askBluetoothOn() {
+        val opened = BluetoothHelper.hasConnectPermission(context) && try {
+            bluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+            true
+        } catch (e: Exception) {
+            false
+        }
+        if (!opened) Actions.openBluetoothSettings(context)
     }
 
     val accuracy = spot.accuracyMeters
@@ -230,14 +311,33 @@ fun DetectScreen(
             gpsDetail = stringResource(R.string.signal_gps_ok, (accuracy ?: 0f).roundToInt())
         }
         !hasPermission -> {
-            gpsState = SignalState.NA
+            gpsState = SignalState.WARN
             gpsDetail = stringResource(R.string.signal_gps_denied)
+        }
+        !locationOn -> {
+            gpsState = SignalState.WARN
+            gpsDetail = stringResource(R.string.signal_gps_off)
         }
         else -> {
             gpsState = SignalState.WARN
             gpsDetail = stringResource(R.string.signal_gps_none)
         }
     }
+
+    // Bluetooth : utile seulement si l'enregistrement automatique est configuré.
+    val btNeedsTurningOn = autoSaveReady && !bluetoothOn
+    val btState = when {
+        btNeedsTurningOn -> SignalState.WARN
+        autoSaveReady -> SignalState.OK
+        else -> SignalState.NA
+    }
+    val btDetail = stringResource(
+        when {
+            btNeedsTurningOn -> R.string.signal_bt_disabled
+            autoSaveReady -> R.string.signal_bt_ready
+            else -> R.string.signal_bt_off
+        },
+    )
 
     Column(
         modifier = Modifier
@@ -250,9 +350,53 @@ fun DetectScreen(
             title = stringResource(R.string.detect_title),
             subtitle = stringResource(R.string.detect_sub),
             color = Smc.Blue,
-                inward = false,
+            inward = false,
         )
         Spacer(Modifier.height(10.dp))
+
+        if (gpsBlocked) {
+            SmcCard(modifier = Modifier.fillMaxWidth()) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(
+                            if (!hasPermission) R.string.signal_gps_denied else R.string.check_gps_off_title,
+                        ),
+                        color = Smc.Text,
+                        fontFamily = Jakarta,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(
+                            if (!hasPermission) R.string.check_perm_body else R.string.check_gps_off_body,
+                        ),
+                        color = Smc.Muted,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    PrimaryButton(
+                        text = stringResource(
+                            when {
+                                !hasPermission && permissionGate.blocked -> R.string.action_open_settings
+                                !hasPermission -> R.string.check_perm_action
+                                else -> R.string.check_gps_off_action
+                            },
+                        ),
+                        icon = rememberVectorPainter(Icons.Filled.LocationOn),
+                        onClick = { if (!hasPermission) permissionGate.request() else askLocationOn() },
+                    )
+                    TextButton(onClick = { skippedGps = true }) {
+                        Text(text = stringResource(R.string.check_skip_gps), color = Smc.Dim, fontSize = 14.sp)
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+
         SmcCard(modifier = Modifier.fillMaxWidth(), padding = 0.dp) {
             Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
                 SignalRow(
@@ -261,12 +405,26 @@ fun DetectScreen(
                     detail = gpsDetail,
                     state = gpsState,
                 )
-                SignalRow(
-                    icon = painterResource(R.drawable.ic_bluetooth),
-                    label = stringResource(R.string.signal_bt),
-                    detail = stringResource(if (autoSaveReady) R.string.signal_bt_ready else R.string.signal_bt_off),
-                    state = if (autoSaveReady) SignalState.OK else SignalState.NA,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        SignalRow(
+                            icon = painterResource(R.drawable.ic_bluetooth),
+                            label = stringResource(R.string.signal_bt),
+                            detail = btDetail,
+                            state = btState,
+                        )
+                    }
+                    if (btNeedsTurningOn) {
+                        TextButton(onClick = { askBluetoothOn() }) {
+                            Text(
+                                text = stringResource(R.string.check_bt_action),
+                                color = Smc.Blue,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                }
                 SignalRow(
                     icon = painterResource(R.drawable.ic_height),
                     label = stringResource(R.string.signal_baro),

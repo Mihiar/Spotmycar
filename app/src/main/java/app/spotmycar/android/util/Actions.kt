@@ -107,6 +107,9 @@ object Actions {
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
     )
 
+    fun openLocationSettings(context: Context): Boolean =
+        start(context, Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) || openAppSettings(context)
+
     fun openBluetoothSettings(context: Context): Boolean =
         start(context, Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) || openAppSettings(context)
 
