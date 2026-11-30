@@ -76,6 +76,8 @@ fun SettingsScreen(resumeTick: Int, onOpenAlerts: () -> Unit, onReplayIntro: () 
     var autoEnabled by remember { mutableStateOf(settings.autoSaveEnabled) }
     var carAddress by remember { mutableStateOf(settings.carAddress) }
     var showDisclosure by remember { mutableStateOf(false) }
+    var radarSound by remember { mutableStateOf(settings.radarSound) }
+    var radarVibration by remember { mutableStateOf(settings.radarVibration) }
 
     val bluetoothGranted = remember(resumeTick, refresh) { BluetoothHelper.hasConnectPermission(context) }
     val foregroundGranted = remember(resumeTick, refresh) { LocationFetcher.hasForegroundPermission(context) }
@@ -277,6 +279,48 @@ fun SettingsScreen(resumeTick: Int, onOpenAlerts: () -> Unit, onReplayIntro: () 
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = stringResource(R.string.reliability_battery))
+            }
+        }
+
+        // ── Radar de guidage ──────────────────────────────────────────────────
+        SettingsCard {
+            Text(
+                text = stringResource(R.string.radar_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = stringResource(R.string.radar_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Smc.Muted,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.radar_sound),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                SmcSwitch(
+                    checked = radarSound,
+                    onCheckedChange = { on ->
+                        radarSound = on
+                        settings.radarSound = on
+                    },
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.radar_vibration),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                SmcSwitch(
+                    checked = radarVibration,
+                    onCheckedChange = { on ->
+                        radarVibration = on
+                        settings.radarVibration = on
+                    },
+                )
             }
         }
 

@@ -273,4 +273,12 @@
     <string name="victory_faster_than">⚡ أسرع من %1$d%% من عمليات بحثك</string>
     <string name="victory_first">🎉 أول سيارة تعثر عليها!</string>
     <string name="splash_tagline_short">اعثر على سيارتك أينما كنت.</string>
+
+    <!-- Radar de guidage (bips et vibrations) -->
+    <string name="radar_mute">كتم صفير الرادار</string>
+    <string name="radar_unmute">تشغيل صفير الرادار</string>
+    <string name="radar_title">رادار التوجيه</string>
+    <string name="radar_description">مثل حساسات الركن: يتسارع الصفير كلما اقتربت من سيارتك، ويهتز الهاتف عندما توجّهه في الاتجاه الصحيح.</string>
+    <string name="radar_sound">الصفير</string>
+    <string name="radar_vibration">الاهتزاز</string>
 </resources>

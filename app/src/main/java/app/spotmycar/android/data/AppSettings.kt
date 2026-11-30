@@ -62,6 +62,16 @@ class AppSettings(context: Context) {
         get() = prefs.getFloat(K_STRIDE, 0.7f)
         set(value) = prefs.edit().putFloat(K_STRIDE, value).apply()
 
+    /** Radar de guidage : bips qui accélèrent en s'approchant de la voiture. */
+    var radarSound: Boolean
+        get() = prefs.getBoolean(K_RADAR_SOUND, true)
+        set(value) = prefs.edit().putBoolean(K_RADAR_SOUND, value).apply()
+
+    /** Radar de guidage : vibrations (pendant l'approche et quand on pointe vers la voiture). */
+    var radarVibration: Boolean
+        get() = prefs.getBoolean(K_RADAR_VIBRATION, true)
+        set(value) = prefs.edit().putBoolean(K_RADAR_VIBRATION, value).apply()
+
     private companion object {
         const val K_AUTO_SAVE = "auto_save_enabled"
         const val K_CAR_ADDRESS = "car_address"
@@ -74,5 +84,7 @@ class AppSettings(context: Context) {
         const val K_FREE_ON = "alert_free"
         const val K_FREE_MIN = "alert_free_minutes"
         const val K_STRIDE = "guide_stride_meters"
+        const val K_RADAR_SOUND = "guide_radar_sound"
+        const val K_RADAR_VIBRATION = "guide_radar_vibration"
     }
 }

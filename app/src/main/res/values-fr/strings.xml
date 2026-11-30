@@ -273,4 +273,12 @@
     <string name="victory_faster_than">⚡ Plus rapide que %1$d %% de vos recherches</string>
     <string name="victory_first">🎉 Votre première voiture retrouvée !</string>
     <string name="splash_tagline_short">Retrouvez votre voiture où que vous soyez.</string>
+
+    <!-- Radar de guidage (bips et vibrations) -->
+    <string name="radar_mute">Couper les bips du radar</string>
+    <string name="radar_unmute">Remettre les bips du radar</string>
+    <string name="radar_title">Radar de guidage</string>
+    <string name="radar_description">Comme un radar de recul : les bips accélèrent quand vous approchez de la voiture, et le téléphone vibre quand vous pointez dans la bonne direction.</string>
+    <string name="radar_sound">Bips</string>
+    <string name="radar_vibration">Vibrations</string>
 </resources>
