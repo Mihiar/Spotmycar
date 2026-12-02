@@ -133,7 +133,7 @@ class PositionFusionTest {
     }
 
     @Test
-    fun `boussole douteuse : l incertitude grandit plus vite a chaque pas`() {
+    fun `boussole douteuse, l incertitude grandit plus vite a chaque pas`() {
         val sure = PositionFusion()
         sure.onFix(Fix(lat, lng, 5f))
         repeat(10) { sure.onStep(0f, headingErrorDegrees = 0f) }
@@ -144,7 +144,7 @@ class PositionFusionTest {
     }
 
     @Test
-    fun `mouvement incoherent : incertitude elargie sans deplacer la position`() {
+    fun `mouvement incoherent, incertitude elargie sans deplacer la position`() {
         val f = PositionFusion()
         f.onFix(Fix(lat, lng, 5f))
         f.widen(8f)
