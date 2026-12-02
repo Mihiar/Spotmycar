@@ -2,6 +2,8 @@
 <!-- English (langue par défaut). Fichier généré par tools/gen_strings.py : modifier la table, pas ce fichier. -->
 <resources>
     <string name="app_name" translatable="false">SpotMyCar</string>
+    <string name="victory_share_link" translatable="false">https://github.com/Mihiar/spotmycar/releases/latest/download/SpotMyCar.apk</string>
+    <string name="receipt_brand" translatable="false">SPOTMYCAR</string>
     <string name="park_auto_on">Automatic save is on: nothing to do when you park.</string>
     <string name="park_auto_cta">Save automatically with Bluetooth</string>
     <string name="settings_title">Settings</string>
@@ -248,8 +250,6 @@
     <string name="arrived_title">Found!</string>
     <string name="arrived_body">Your car is here.</string>
     <string name="arrived_new">Save another car</string>
-
-    <!-- Vérification avant la détection (GPS / Bluetooth allumés ?) -->
     <string name="signal_gps_off">GPS turned off</string>
     <string name="signal_bt_disabled">Bluetooth turned off</string>
     <string name="check_gps_off_title">Your GPS is off</string>
@@ -259,9 +259,6 @@
     <string name="check_perm_action">Allow location</string>
     <string name="check_skip_gps">Continue without GPS</string>
     <string name="check_bt_action">Turn on</string>
-
-    <!-- Écran « Trouvée ! » : la carte record à partager -->
-    <string name="victory_share_link" translatable="false">https://github.com/Mihiar/spotmycar/releases/latest/download/SpotMyCar.apk</string>
     <string name="victory_share">Share my win</string>
     <string name="victory_share_text">I found my car %1$s with SpotMyCar 🚗✨</string>
     <string name="victory_in">in %1$s</string>
@@ -275,22 +272,15 @@
     <string name="victory_faster_than">⚡ Faster than %1$d%% of your searches</string>
     <string name="victory_first">🎉 Your first car found!</string>
     <string name="splash_tagline_short">Find your car wherever you are.</string>
-
-    <!-- Radar de guidage (bips et vibrations) -->
     <string name="radar_mute">Mute radar beeps</string>
     <string name="radar_unmute">Turn radar beeps on</string>
     <string name="radar_title">Guidance radar</string>
     <string name="radar_description">Like parking sensors: beeps get faster as you get closer to your car, and the phone vibrates when you point the right way.</string>
     <string name="radar_sound">Beeps</string>
     <string name="radar_vibration">Vibrations</string>
-
-    <!-- Sonar « tout près » -->
     <string name="guide_near_title">Very close!</string>
     <string name="guide_look_around">Look around you</string>
     <string name="guide_found_button">I can see it!</string>
-
-    <!-- Écran « Trouvée ! » : le reçu de retrouvailles -->
-    <string name="receipt_brand" translatable="false">SPOTMYCAR</string>
     <string name="receipt_subtitle">Found-it receipt</string>
     <string name="receipt_location">Location</string>
     <string name="receipt_level">Level</string>
@@ -302,4 +292,8 @@
     <string name="receipt_status">STATUS</string>
     <string name="receipt_found">FOUND</string>
     <string name="receipt_thanks">Thanks, drive safe!</string>
+    <string name="guide_calibrate_title">Calibrate the compass</string>
+    <string name="guide_calibrate_body">Move your phone in a figure 8, two or three times, for a reliable direction.</string>
+    <string name="guide_calibrate_skip">Continue anyway</string>
+    <string name="guide_direction_doubtful">Uncertain direction: follow the landmarks</string>
 </resources>

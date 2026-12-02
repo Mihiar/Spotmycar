@@ -267,6 +267,52 @@ S = [
  ("arrived_title", "Found!", "Trouvée !", "وجدتها!"),
  ("arrived_body", "Your car is here.", "Votre voiture est ici.", "سيارتك هنا."),
  ("arrived_new", "Save another car", "Enregistrer une autre voiture", "تسجيل سيارة أخرى"),
+ ('signal_gps_off', 'GPS turned off', 'GPS éteint', 'GPS مطفأ'),
+ ('signal_bt_disabled', 'Bluetooth turned off', 'Bluetooth éteint', 'البلوتوث مطفأ'),
+ ('check_gps_off_title', 'Your GPS is off', 'Le GPS est éteint', 'نظام GPS مطفأ'),
+ ('check_gps_off_body', 'Turn it on so SpotMyCar can record where your car is.', "Allumez-le pour que SpotMyCar enregistre l'emplacement de votre voiture.", 'شغّله ليتمكن SpotMyCar من حفظ مكان سيارتك.'),
+ ('check_gps_off_action', 'Turn on GPS', 'Activer le GPS', 'تشغيل GPS'),
+ ('check_perm_body', 'Allow location so SpotMyCar can record where your car is.', "Autorisez la position pour que SpotMyCar enregistre l'emplacement de votre voiture.", 'اسمح بالوصول إلى الموقع ليتمكن SpotMyCar من حفظ مكان سيارتك.'),
+ ('check_perm_action', 'Allow location', 'Autoriser la position', 'السماح بالموقع'),
+ ('check_skip_gps', 'Continue without GPS', 'Continuer sans GPS', 'المتابعة بدون GPS'),
+ ('check_bt_action', 'Turn on', 'Activer', 'تشغيل'),
+ ('victory_share', 'Share my win', 'Partager ma victoire', 'مشاركة إنجازي'),
+ ('victory_share_text', 'I found my car %1$s with SpotMyCar 🚗✨', "J'ai retrouvé ma voiture %1$s grâce à SpotMyCar 🚗✨", 'وجدت سيارتي %1$s بفضل SpotMyCar 🚗✨'),
+ ('victory_in', 'in %1$s', 'en %1$s', 'في %1$s'),
+ ('victory_found_again', 'without going round in circles', 'sans tourner en rond', 'دون أن أضيع'),
+ ('victory_seconds', '%1$d s', '%1$d s', '%1$d ث'),
+ ('victory_min_sec', '%1$d min %2$02d', '%1$d min %2$02d', '%1$d د %2$02d'),
+ ('victory_stat_search', 'to find it', 'pour la retrouver', 'للعثور عليها'),
+ ('victory_stat_steps', 'steps', 'pas', 'خطوة'),
+ ('victory_stat_parked', 'parked', 'garée', 'مركونة'),
+ ('victory_record', '🏆 New personal record!', '🏆 Nouveau record personnel !', '🏆 رقم قياسي شخصي جديد!'),
+ ('victory_faster_than', '⚡ Faster than %1$d%% of your searches', '⚡ Plus rapide que %1$d %% de vos recherches', '⚡ أسرع من %1$d%% من عمليات بحثك'),
+ ('victory_first', '🎉 Your first car found!', '🎉 Votre première voiture retrouvée !', '🎉 أول سيارة تعثر عليها!'),
+ ('splash_tagline_short', 'Find your car wherever you are.', 'Retrouvez votre voiture où que vous soyez.', 'اعثر على سيارتك أينما كنت.'),
+ ('radar_mute', 'Mute radar beeps', 'Couper les bips du radar', 'كتم صفير الرادار'),
+ ('radar_unmute', 'Turn radar beeps on', 'Remettre les bips du radar', 'تشغيل صفير الرادار'),
+ ('radar_title', 'Guidance radar', 'Radar de guidage', 'رادار التوجيه'),
+ ('radar_description', 'Like parking sensors: beeps get faster as you get closer to your car, and the phone vibrates when you point the right way.', 'Comme un radar de recul : les bips accélèrent quand vous approchez de la voiture, et le téléphone vibre quand vous pointez dans la bonne direction.', 'مثل حساسات الركن: يتسارع الصفير كلما اقتربت من سيارتك، ويهتز الهاتف عندما توجّهه في الاتجاه الصحيح.'),
+ ('radar_sound', 'Beeps', 'Bips', 'الصفير'),
+ ('radar_vibration', 'Vibrations', 'Vibrations', 'الاهتزاز'),
+ ('guide_near_title', 'Very close!', 'Tout près !', 'قريبة جداً!'),
+ ('guide_look_around', 'Look around you', 'Regardez autour de vous', 'انظر حولك'),
+ ('guide_found_button', 'I can see it!', 'Je la vois !', 'أراها!'),
+ ('receipt_subtitle', 'Found-it receipt', 'Reçu de retrouvailles', 'وصل العثور على السيارة'),
+ ('receipt_location', 'Location', 'Lieu', 'المكان'),
+ ('receipt_level', 'Level', 'Niveau', 'الطابق'),
+ ('receipt_zone', 'Zone', 'Zone', 'المنطقة'),
+ ('receipt_spot', 'Spot', 'Place', 'رقم المكان'),
+ ('receipt_search', 'Search', 'Recherche', 'مدة البحث'),
+ ('receipt_steps', 'Steps', 'Pas', 'الخطوات'),
+ ('receipt_parked', 'Parked', 'Stationnement', 'مدة الوقوف'),
+ ('receipt_status', 'STATUS', 'STATUT', 'الحالة'),
+ ('receipt_found', 'FOUND', 'RETROUVÉE', 'وُجدت'),
+ ('receipt_thanks', 'Thanks, drive safe!', 'Merci et bonne route !', 'شكراً، طريق السلامة!'),
+ ('guide_calibrate_title', 'Calibrate the compass', 'Calibrez la boussole', 'معايرة البوصلة'),
+ ('guide_calibrate_body', 'Move your phone in a figure 8, two or three times, for a reliable direction.', "Dessinez un 8 en l'air avec le téléphone, 2 ou 3 fois, pour une direction fiable.", 'حرّك هاتفك على شكل الرقم 8 مرتين أو ثلاثاً لتصبح الاتجاهات أدق.'),
+ ('guide_calibrate_skip', 'Continue anyway', 'Continuer quand même', 'المتابعة على أي حال'),
+ ('guide_direction_doubtful', 'Uncertain direction: follow the landmarks', 'Direction incertaine : suivez les repères', 'الاتجاه غير مؤكد: اتبع العلامات'),
 ]
 
 def esc(text: str) -> str:
@@ -280,6 +326,8 @@ def render(col: int, header: str) -> str:
     out = ['<?xml version="1.0" encoding="utf-8"?>', f"<!-- {header} Fichier généré par tools/gen_strings.py : modifier la table, pas ce fichier. -->", "<resources>"]
     if col == 1:
         out.append('    <string name="app_name" translatable="false">SpotMyCar</string>')
+        out.append('    <string name="victory_share_link" translatable="false">https://github.com/Mihiar/spotmycar/releases/latest/download/SpotMyCar.apk</string>')
+        out.append('    <string name="receipt_brand" translatable="false">SPOTMYCAR</string>')
     for row in S:
         out.append(f'    <string name="{row[0]}">{esc(row[col])}</string>')
     out.append("</resources>")

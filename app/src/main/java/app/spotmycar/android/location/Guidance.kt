@@ -82,11 +82,24 @@ object Guidance {
             .coerceAtLeast(0L),
     )
 
+    /** Une mesure brute de la boussole. */
+    data class HeadingReading(
+        /** Cap en degrés par rapport au nord magnétique (0 = nord, 90 = est), non lissé. */
+        val degrees: Float,
+        /** Faux tant que le téléphone signale une boussole mal calibrée. */
+        val calibrated: Boolean,
+        /** Erreur possible du cap, en degrés. */
+        val errorDegrees: Float,
+        /** Horloge du capteur, en millisecondes. */
+        val atMillis: Long,
+    )
+
     /**
-     * Cap du téléphone en degrés par rapport au nord magnétique (0 = nord, 90 = est).
+     * Boussole brute : le cap, si elle est calibrée, et son erreur possible.
+     * Le lissage et le rejet des sauts sont faits par [HeadingFilter].
      * Rien n'est émis si le téléphone n'a pas de boussole.
      */
-    fun heading(context: Context): Flow<Float> = callbackFlow {
+    fun heading(context: Context): Flow<HeadingReading> = callbackFlow {
         val sensors = context.getSystemService(SensorManager::class.java)
         val sensor = sensors?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         if (sensors == null || sensor == null) {
@@ -95,16 +108,31 @@ object Guidance {
         }
         val rotation = FloatArray(9)
         val orientation = FloatArray(3)
-        var smoothed: Float? = null
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 SensorManager.getRotationMatrixFromVector(rotation, event.values)
                 SensorManager.getOrientation(rotation, orientation)
                 val degrees = normalize(Math.toDegrees(orientation[0].toDouble()).toFloat())
-                // Lissage : la boussole tremble beaucoup, on adoucit sans retarder.
-                val previous = smoothed
-                smoothed = if (previous == null) degrees else normalize(previous + 0.2f * delta(previous, degrees))
-                smoothed?.let { trySend(it) }
+                // Android donne l'état de calibration, et souvent une erreur estimée (en radians).
+                val statusError = when (event.accuracy) {
+                    SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> 10f
+                    SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> 20f
+                    SensorManager.SENSOR_STATUS_ACCURACY_LOW -> 45f
+                    else -> 90f
+                }
+                val estimated = event.values.getOrNull(4)
+                    ?.takeIf { it > 0f }
+                    ?.let { Math.toDegrees(it.toDouble()).toFloat() }
+                val error = maxOf(statusError, estimated ?: 0f).coerceAtMost(180f)
+                trySend(
+                    HeadingReading(
+                        degrees = degrees,
+                        calibrated = event.accuracy >= SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM &&
+                            error <= MAX_CALIBRATED_ERROR_DEGREES,
+                        errorDegrees = error,
+                        atMillis = event.timestamp / 1_000_000L,
+                    ),
+                )
             }
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
@@ -112,6 +140,9 @@ object Guidance {
         sensors.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
         awaitClose { sensors.unregisterListener(listener) }
     }
+
+    /** Au-delà de cette erreur, la boussole est considérée comme à calibrer. */
+    const val MAX_CALIBRATED_ERROR_DEGREES = 30f
 
     /** Écart entre nord magnétique et nord géographique à cet endroit. */
     fun declination(location: Location): Float =

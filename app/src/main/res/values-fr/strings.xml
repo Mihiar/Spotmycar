@@ -247,8 +247,6 @@
     <string name="arrived_title">Trouvée !</string>
     <string name="arrived_body">Votre voiture est ici.</string>
     <string name="arrived_new">Enregistrer une autre voiture</string>
-
-    <!-- Vérification avant la détection (GPS / Bluetooth allumés ?) -->
     <string name="signal_gps_off">GPS éteint</string>
     <string name="signal_bt_disabled">Bluetooth éteint</string>
     <string name="check_gps_off_title">Le GPS est éteint</string>
@@ -258,8 +256,6 @@
     <string name="check_perm_action">Autoriser la position</string>
     <string name="check_skip_gps">Continuer sans GPS</string>
     <string name="check_bt_action">Activer</string>
-
-    <!-- Écran « Trouvée ! » : la carte record à partager -->
     <string name="victory_share">Partager ma victoire</string>
     <string name="victory_share_text">J\'ai retrouvé ma voiture %1$s grâce à SpotMyCar 🚗✨</string>
     <string name="victory_in">en %1$s</string>
@@ -273,21 +269,15 @@
     <string name="victory_faster_than">⚡ Plus rapide que %1$d %% de vos recherches</string>
     <string name="victory_first">🎉 Votre première voiture retrouvée !</string>
     <string name="splash_tagline_short">Retrouvez votre voiture où que vous soyez.</string>
-
-    <!-- Radar de guidage (bips et vibrations) -->
     <string name="radar_mute">Couper les bips du radar</string>
     <string name="radar_unmute">Remettre les bips du radar</string>
     <string name="radar_title">Radar de guidage</string>
     <string name="radar_description">Comme un radar de recul : les bips accélèrent quand vous approchez de la voiture, et le téléphone vibre quand vous pointez dans la bonne direction.</string>
     <string name="radar_sound">Bips</string>
     <string name="radar_vibration">Vibrations</string>
-
-    <!-- Sonar « tout près » -->
     <string name="guide_near_title">Tout près !</string>
     <string name="guide_look_around">Regardez autour de vous</string>
     <string name="guide_found_button">Je la vois !</string>
-
-    <!-- Écran « Trouvée ! » : le reçu de retrouvailles -->
     <string name="receipt_subtitle">Reçu de retrouvailles</string>
     <string name="receipt_location">Lieu</string>
     <string name="receipt_level">Niveau</string>
@@ -299,4 +289,8 @@
     <string name="receipt_status">STATUT</string>
     <string name="receipt_found">RETROUVÉE</string>
     <string name="receipt_thanks">Merci et bonne route !</string>
+    <string name="guide_calibrate_title">Calibrez la boussole</string>
+    <string name="guide_calibrate_body">Dessinez un 8 en l\'air avec le téléphone, 2 ou 3 fois, pour une direction fiable.</string>
+    <string name="guide_calibrate_skip">Continuer quand même</string>
+    <string name="guide_direction_doubtful">Direction incertaine : suivez les repères</string>
 </resources>

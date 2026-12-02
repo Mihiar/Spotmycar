@@ -247,8 +247,6 @@
     <string name="arrived_title">وجدتها!</string>
     <string name="arrived_body">سيارتك هنا.</string>
     <string name="arrived_new">تسجيل سيارة أخرى</string>
-
-    <!-- Vérification avant la détection (GPS / Bluetooth allumés ?) -->
     <string name="signal_gps_off">GPS مطفأ</string>
     <string name="signal_bt_disabled">البلوتوث مطفأ</string>
     <string name="check_gps_off_title">نظام GPS مطفأ</string>
@@ -258,8 +256,6 @@
     <string name="check_perm_action">السماح بالموقع</string>
     <string name="check_skip_gps">المتابعة بدون GPS</string>
     <string name="check_bt_action">تشغيل</string>
-
-    <!-- Écran « Trouvée ! » : la carte record à partager -->
     <string name="victory_share">مشاركة إنجازي</string>
     <string name="victory_share_text">وجدت سيارتي %1$s بفضل SpotMyCar 🚗✨</string>
     <string name="victory_in">في %1$s</string>
@@ -273,21 +269,15 @@
     <string name="victory_faster_than">⚡ أسرع من %1$d%% من عمليات بحثك</string>
     <string name="victory_first">🎉 أول سيارة تعثر عليها!</string>
     <string name="splash_tagline_short">اعثر على سيارتك أينما كنت.</string>
-
-    <!-- Radar de guidage (bips et vibrations) -->
     <string name="radar_mute">كتم صفير الرادار</string>
     <string name="radar_unmute">تشغيل صفير الرادار</string>
     <string name="radar_title">رادار التوجيه</string>
     <string name="radar_description">مثل حساسات الركن: يتسارع الصفير كلما اقتربت من سيارتك، ويهتز الهاتف عندما توجّهه في الاتجاه الصحيح.</string>
     <string name="radar_sound">الصفير</string>
     <string name="radar_vibration">الاهتزاز</string>
-
-    <!-- Sonar « tout près » -->
     <string name="guide_near_title">قريبة جداً!</string>
     <string name="guide_look_around">انظر حولك</string>
     <string name="guide_found_button">أراها!</string>
-
-    <!-- Écran « Trouvée ! » : le reçu de retrouvailles -->
     <string name="receipt_subtitle">وصل العثور على السيارة</string>
     <string name="receipt_location">المكان</string>
     <string name="receipt_level">الطابق</string>
@@ -299,4 +289,8 @@
     <string name="receipt_status">الحالة</string>
     <string name="receipt_found">وُجدت</string>
     <string name="receipt_thanks">شكراً، طريق السلامة!</string>
+    <string name="guide_calibrate_title">معايرة البوصلة</string>
+    <string name="guide_calibrate_body">حرّك هاتفك على شكل الرقم 8 مرتين أو ثلاثاً لتصبح الاتجاهات أدق.</string>
+    <string name="guide_calibrate_skip">المتابعة على أي حال</string>
+    <string name="guide_direction_doubtful">الاتجاه غير مؤكد: اتبع العلامات</string>
 </resources>
