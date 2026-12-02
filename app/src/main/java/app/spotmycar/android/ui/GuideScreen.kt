@@ -65,6 +65,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import kotlin.math.cos
+import androidx.compose.runtime.mutableStateListOf
+import org.osmdroid.util.GeoPoint
 import app.spotmycar.android.R
 import app.spotmycar.android.data.FindSession
 import app.spotmycar.android.data.AppSettings
@@ -206,6 +208,18 @@ fun GuideScreen(
     val distance = if (target != null && position != null) position.distanceTo(target) else null
     val bearing = if (target != null && position != null) position.bearingTo(target) else null
     val compass = heading
+
+    // Le chemin déjà fait pendant cette recherche (un point tous les 4 m), pour la carte.
+    val trail = remember { mutableStateListOf<GeoPoint>() }
+    LaunchedEffect(position?.latitude, position?.longitude) {
+        val now = position ?: return@LaunchedEffect
+        val point = GeoPoint(now.latitude, now.longitude)
+        val last = trail.lastOrNull()
+        if (last == null || last.distanceToAsDouble(point) >= 4.0) {
+            trail.add(point)
+            if (trail.size > 300) trail.removeAt(0)
+        }
+    }
     val arrowAngle = when {
         bearing == null -> null
         compass != null && position != null -> bearing - (compass + Guidance.declination(position))
@@ -330,6 +344,20 @@ fun GuideScreen(
             // Tout près : le GPS ne sait plus dire de quel côté. Le sonar le dit honnêtement,
             // et chaque tour du faisceau fait « ping » (et vibre).
             SonarDisk(onPing = { radar.sonarPing(radarSoundNow, radarVibrationNow) })
+        } else if (arrowAngle != null && position != null && target != null) {
+            // La carte du trajet : les rues, toi, la voiture et les pas entre les deux.
+            RouteMap(
+                me = GeoPoint(position.latitude, position.longitude),
+                accuracyMeters = position.accuracy,
+                car = GeoPoint(target.latitude, target.longitude),
+                headingNorth = compass?.let { it + Guidance.declination(position) },
+                trail = trail.toList(),
+                reliable = reliable,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(330.dp),
+            )
+            Spacer(Modifier.height(8.dp))
         } else if (arrowAngle != null) {
             FootstepTrail(angle = arrow.value, dimmed = !reliable)
         } else {

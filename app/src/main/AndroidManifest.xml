@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Position : pour noter où la voiture est garée. -->
+    <!-- Carte du trajet : télécharger les images de carte (OpenStreetMap). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Position en arrière-plan : uniquement pour l'enregistrement automatique (option). -->
