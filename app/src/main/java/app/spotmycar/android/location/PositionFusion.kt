@@ -112,14 +112,26 @@ class PositionFusion(strideMeters: Float = DEFAULT_STRIDE) {
 
     /**
      * Un pas détecté, le téléphone pointant vers [bearingDegrees] (0 = nord géographique).
+     * [headingErrorDegrees] : l'erreur possible de la boussole à ce moment-là (0 = parfaite).
      * @return vrai si la position a avancé (il faut un point de départ).
      */
-    fun onStep(bearingDegrees: Float): Boolean {
+    fun onStep(bearingDegrees: Float, headingErrorDegrees: Float = 0f): Boolean {
         stepsSinceCalibration += 1
         val now = current ?: return false
         val (lat, lng) = offset(now.latitude, now.longitude, stride, bearingDegrees)
-        current = Estimate(lat, lng, now.accuracy + DRIFT_PER_STEP_METERS, Source.STEPS)
+        // Incertitude dynamique : plus la boussole est douteuse, plus chaque pas peut partir de côté.
+        val sideways = stride * sin(Math.toRadians(headingErrorDegrees.coerceIn(0f, 90f).toDouble())).toFloat()
+        current = Estimate(lat, lng, now.accuracy + DRIFT_PER_STEP_METERS + sideways, Source.STEPS)
         return true
+    }
+
+    /**
+     * Élargit l'incertitude de [meters] (mouvement incohérent, position refusée…).
+     * La position ne bouge pas, mais on la croit moins.
+     */
+    fun widen(meters: Float) {
+        val now = current ?: return
+        current = now.copy(accuracy = now.accuracy + meters.coerceAtLeast(0f))
     }
 
     /**

@@ -8,7 +8,10 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.location.Location
+import android.os.Build
 import android.os.Looper
+import android.view.Surface
+import android.view.WindowManager
 import android.os.SystemClock
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -82,11 +85,28 @@ object Guidance {
             .coerceAtLeast(0L),
     )
 
+    /** Une mesure brute de la boussole. */
+    data class HeadingReading(
+        /** Cap en degrés par rapport au nord magnétique (0 = nord, 90 = est), non lissé. */
+        val degrees: Float,
+        /** Faux tant que le téléphone signale une boussole mal calibrée. */
+        val calibrated: Boolean,
+        /** Erreur possible du cap, en degrés. */
+        val errorDegrees: Float,
+        /** Horloge du capteur, en millisecondes. */
+        val atMillis: Long,
+        /** Comment le téléphone est tenu (à plat, debout, écran vers le bas). */
+        val posture: PhonePosture.Posture = PhonePosture.Posture.FLAT,
+        /** Rotation de l'écran (Surface.ROTATION_0, _90, _180, _270). */
+        val screenRotation: Int = Surface.ROTATION_0,
+    )
+
     /**
-     * Cap du téléphone en degrés par rapport au nord magnétique (0 = nord, 90 = est).
+     * Boussole brute : le cap, si elle est calibrée, et son erreur possible.
+     * Le lissage et le rejet des sauts sont faits par [HeadingFilter].
      * Rien n'est émis si le téléphone n'a pas de boussole.
      */
-    fun heading(context: Context): Flow<Float> = callbackFlow {
+    fun heading(context: Context): Flow<HeadingReading> = callbackFlow {
         val sensors = context.getSystemService(SensorManager::class.java)
         val sensor = sensors?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         if (sensors == null || sensor == null) {
@@ -94,17 +114,41 @@ object Guidance {
             return@callbackFlow
         }
         val rotation = FloatArray(9)
+        val remapped = FloatArray(9)
         val orientation = FloatArray(3)
-        var smoothed: Float? = null
+        var posture = PhonePosture.Posture.FLAT
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 SensorManager.getRotationMatrixFromVector(rotation, event.values)
-                SensorManager.getOrientation(rotation, orientation)
+                // rotation[8] : à quel point l'écran regarde vers le ciel (1 = à plat, 0 = debout).
+                posture = PhonePosture.next(posture, rotation[8])
+                val screen = screenRotation(context)
+                val (axisX, axisY) = axesFor(screen, posture == PhonePosture.Posture.UPRIGHT)
+                SensorManager.remapCoordinateSystem(rotation, axisX, axisY, remapped)
+                SensorManager.getOrientation(remapped, orientation)
                 val degrees = normalize(Math.toDegrees(orientation[0].toDouble()).toFloat())
-                // Lissage : la boussole tremble beaucoup, on adoucit sans retarder.
-                val previous = smoothed
-                smoothed = if (previous == null) degrees else normalize(previous + 0.2f * delta(previous, degrees))
-                smoothed?.let { trySend(it) }
+                // Android donne l'état de calibration, et souvent une erreur estimée (en radians).
+                val statusError = when (event.accuracy) {
+                    SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> 10f
+                    SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> 20f
+                    SensorManager.SENSOR_STATUS_ACCURACY_LOW -> 45f
+                    else -> 90f
+                }
+                val estimated = event.values.getOrNull(4)
+                    ?.takeIf { it > 0f }
+                    ?.let { Math.toDegrees(it.toDouble()).toFloat() }
+                val error = maxOf(statusError, estimated ?: 0f).coerceAtMost(180f)
+                trySend(
+                    HeadingReading(
+                        degrees = degrees,
+                        calibrated = event.accuracy >= SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM &&
+                            error <= MAX_CALIBRATED_ERROR_DEGREES,
+                        errorDegrees = error,
+                        atMillis = event.timestamp / 1_000_000L,
+                        posture = posture,
+                        screenRotation = screen,
+                    ),
+                )
             }
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
@@ -112,6 +156,41 @@ object Guidance {
         sensors.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
         awaitClose { sensors.unregisterListener(listener) }
     }
+
+    /** Rotation actuelle de l'écran (0, 90, 180, 270), ou 0 si on ne peut pas la lire. */
+    private fun screenRotation(context: Context): Int = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            context.display?.rotation ?: Surface.ROTATION_0
+        } else {
+            @Suppress("DEPRECATION")
+            context.getSystemService(WindowManager::class.java)?.defaultDisplay?.rotation ?: Surface.ROTATION_0
+        }
+    } catch (e: Exception) {
+        Surface.ROTATION_0
+    }
+
+    /**
+     * Axes à donner à [SensorManager.remapCoordinateSystem] pour que le cap suive
+     * le haut de l'écran (à plat) ou le dos du téléphone (debout), quelle que soit la rotation.
+     */
+    private fun axesFor(screen: Int, upright: Boolean): Pair<Int, Int> = if (!upright) {
+        when (screen) {
+            Surface.ROTATION_90 -> SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
+            Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
+            Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
+            else -> SensorManager.AXIS_X to SensorManager.AXIS_Y
+        }
+    } else {
+        when (screen) {
+            Surface.ROTATION_90 -> SensorManager.AXIS_Z to SensorManager.AXIS_MINUS_X
+            Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Z
+            Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Z to SensorManager.AXIS_X
+            else -> SensorManager.AXIS_X to SensorManager.AXIS_Z
+        }
+    }
+
+    /** Au-delà de cette erreur, la boussole est considérée comme à calibrer. */
+    const val MAX_CALIBRATED_ERROR_DEGREES = 30f
 
     /** Écart entre nord magnétique et nord géographique à cet endroit. */
     fun declination(location: Location): Float =

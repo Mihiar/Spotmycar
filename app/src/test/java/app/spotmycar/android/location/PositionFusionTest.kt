@@ -131,4 +131,25 @@ class PositionFusionTest {
         assertFalse(f.onStep(0f))
         assertNotNull(f.stride)
     }
+
+    @Test
+    fun `boussole douteuse, l incertitude grandit plus vite a chaque pas`() {
+        val sure = PositionFusion()
+        sure.onFix(Fix(lat, lng, 5f))
+        repeat(10) { sure.onStep(0f, headingErrorDegrees = 0f) }
+        val doubtful = PositionFusion()
+        doubtful.onFix(Fix(lat, lng, 5f))
+        repeat(10) { doubtful.onStep(0f, headingErrorDegrees = 45f) }
+        assertTrue(doubtful.current!!.accuracy > sure.current!!.accuracy + 3f)
+    }
+
+    @Test
+    fun `mouvement incoherent, incertitude elargie sans deplacer la position`() {
+        val f = PositionFusion()
+        f.onFix(Fix(lat, lng, 5f))
+        f.widen(8f)
+        val e = f.current!!
+        assertEquals(13f, e.accuracy, 0.01f)
+        assertEquals(lat, e.latitude, 1e-9)
+    }
 }
