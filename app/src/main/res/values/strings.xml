@@ -141,6 +141,8 @@
     <string name="dir_nw">north-west</string>
     <string name="distance_m">%1$d m</string>
     <string name="distance_km">%1$s km</string>
+    <string name="distance_about">about %1$d m</string>
+    <string name="distance_less_than">less than %1$d m</string>
     <string name="photo_viewer_title">Landmark photo</string>
     <string name="photo_none">No photo saved</string>
     <string name="action_close">Close</string>

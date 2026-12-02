@@ -153,6 +153,8 @@ S = [
  ("dir_nw", "north-west", "nord-ouest", "الشمال الغربي"),
  ("distance_m", "%1$d m", "%1$d m", "%1$d م"),
  ("distance_km", "%1$s km", "%1$s km", "%1$s كم"),
+ ("distance_about", "about %1$d m", "environ %1$d m", "حوالي %1$d م"),
+ ("distance_less_than", "less than %1$d m", "moins de %1$d m", "أقل من %1$d م"),
  ("photo_viewer_title", "Landmark photo", "Photo de repère", "صورة العلامة"),
  ("photo_none", "No photo saved", "Aucune photo enregistrée", "لا توجد صورة محفوظة"),
  ("action_close", "Close", "Fermer", "إغلاق"),

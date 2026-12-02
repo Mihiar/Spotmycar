@@ -138,6 +138,8 @@
     <string name="dir_nw">nord-ouest</string>
     <string name="distance_m">%1$d m</string>
     <string name="distance_km">%1$s km</string>
+    <string name="distance_about">environ %1$d m</string>
+    <string name="distance_less_than">moins de %1$d m</string>
     <string name="photo_viewer_title">Photo de repère</string>
     <string name="photo_none">Aucune photo enregistrée</string>
     <string name="action_close">Fermer</string>

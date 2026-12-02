@@ -82,6 +82,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableFloatStateOf
 import app.spotmycar.android.location.HeadingFilter
 import app.spotmycar.android.location.MotionCheck
+import app.spotmycar.android.location.PhonePosture
+import app.spotmycar.android.location.DistanceDisplay
 import app.spotmycar.android.location.Reliability
 import app.spotmycar.android.location.StepCounter
 import app.spotmycar.android.ui.theme.Jakarta
@@ -103,6 +105,9 @@ private const val RELIABLE_METERS = 25f
 
 /** Incertitude ajoutée à chaque mouvement incohérent détecté. */
 private const val INCOHERENCE_PENALTY_METERS = 8f
+
+/** Après un changement de prise en main (à plat ↔ debout, rotation), le cap se stabilise. */
+private const val ORIENTATION_DOUBT_MILLIS = 2_000L
 
 /** Durée pendant laquelle la direction reste douteuse après un mouvement incohérent. */
 private const val MOTION_DOUBT_MILLIS = 15_000L
@@ -165,6 +170,9 @@ fun GuideScreen(
     val motion = remember { MotionCheck() }
     var incoherenceTick by remember { mutableIntStateOf(0) }
     var motionDoubt by remember { mutableStateOf(false) }
+    // Changement de prise en main (à plat ↔ debout, rotation de l'écran) : le cap change de référence.
+    var orientationTick by remember { mutableIntStateOf(0) }
+    var orientationDoubt by remember { mutableStateOf(false) }
     /** Niveaux à monter (positif) ou à descendre (négatif), d'après le baromètre. */
     var levels by remember { mutableIntStateOf(0) }
 
@@ -200,6 +208,14 @@ fun GuideScreen(
     LaunchedEffect(spot.hasCoordinates) {
         if (spot.hasCoordinates) {
             Guidance.heading(context).collect { reading ->
+                val previous = headingReading
+                if (previous != null &&
+                    (previous.posture != reading.posture || previous.screenRotation != reading.screenRotation)
+                ) {
+                    // Nouveau repère de cap : l'ancien lissage n'a plus de sens (sinon le saut serait rejeté).
+                    headingFilter.reset()
+                    orientationTick += 1
+                }
                 val filtered = headingFilter.update(reading.degrees, reading.atMillis)
                 headingReading = reading
                 heading = filtered.degrees
@@ -226,6 +242,13 @@ fun GuideScreen(
                 val error = maxOf(headingReading?.errorDegrees ?: 0f, headingSpread)
                 if (fusion.onStep(north, error)) estimate = fusion.current
             }
+        }
+    }
+    LaunchedEffect(orientationTick) {
+        if (orientationTick > 0) {
+            orientationDoubt = true
+            delay(ORIENTATION_DOUBT_MILLIS)
+            orientationDoubt = false
         }
     }
     LaunchedEffect(incoherenceTick) {
@@ -268,7 +291,9 @@ fun GuideScreen(
     val bearing = if (target != null && position != null) position.bearingTo(target) else null
     // La boussole n'est crue que calibrée (ou si l'utilisateur a choisi de continuer) et stable.
     val compassCalibrated = headingReading?.calibrated == true
-    val headingTrusted = heading != null && headingStable && (compassCalibrated || calibrationSkipped)
+    val faceDown = headingReading?.posture == PhonePosture.Posture.FACE_DOWN
+    val headingTrusted = heading != null && headingStable && !faceDown && !orientationDoubt &&
+        (compassCalibrated || calibrationSkipped)
     val compass = heading?.takeIf { headingTrusted }
 
     // Le chemin déjà fait pendant cette recherche (un point tous les 4 m), pour la carte.
@@ -297,6 +322,13 @@ fun GuideScreen(
         uncertainty <= RELIABLE_METERS &&
         Reliability.grade(spot) == Reliability.Grade.HIGH &&
         !doubtful
+    val shownDistance = if (distance != null && position != null) {
+        DistanceDisplay.of(distance, uncertainty ?: position.accuracy)
+    } else {
+        null
+    }
+    /** Repères en premier : direction douteuse, ou plus de position utilisable (ou jamais eu de GPS). */
+    val landmarksFirst = !arrived && (doubtful || position == null)
     val showCalibration = spot.hasCoordinates && !arrived && headingReading != null &&
         !compassCalibrated && !calibrationSkipped
 
@@ -411,7 +443,8 @@ fun GuideScreen(
             CompassCalibrationCard(onSkip = { calibrationSkipped = true })
         }
 
-        // Direction douteuse : on le dit, et les repères visuels passent en premier.
+        // Direction douteuse ou position inutilisable : les repères visuels (et l'étage, juste au-dessus)
+        // passent en premier.
         if (doubtful) {
             Spacer(Modifier.height(10.dp))
             Pill(
@@ -420,6 +453,8 @@ fun GuideScreen(
                 color = Smc.OnWarnSoft,
                 dot = Smc.Warn,
             )
+        }
+        if (landmarksFirst) {
             Spacer(Modifier.height(10.dp))
             LandmarksCard(spot)
         }
@@ -462,15 +497,18 @@ fun GuideScreen(
                 fontSize = 34.sp,
                 lineHeight = 40.sp,
             )
-        } else if (distance != null) {
+        } else if (shownDistance != null) {
+            // Pas de fausse précision : au mètre, « environ », ou seulement « moins de ».
             Spacer(Modifier.height(4.dp))
+            val exact = shownDistance.kind == DistanceDisplay.Kind.EXACT
             Text(
-                text = formatDistance(distance),
+                text = formatDistance(shownDistance),
                 color = Smc.Text,
                 fontFamily = Jakarta,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 44.sp,
-                lineHeight = 48.sp,
+                fontSize = if (exact) 44.sp else 34.sp,
+                lineHeight = if (exact) 48.sp else 40.sp,
+                textAlign = TextAlign.Center,
             )
         }
         Text(
@@ -505,7 +543,7 @@ fun GuideScreen(
         }
 
         // Les repères, du plus général au plus précis (remontés plus haut quand la direction est douteuse).
-        if (!doubtful) {
+        if (!landmarksFirst) {
             Spacer(Modifier.height(18.dp))
             LandmarksCard(spot)
         }
@@ -844,15 +882,20 @@ private fun guideStatus(
     else -> stringResource(R.string.guide_direction_no_compass, stringResource(DIRECTIONS[Guidance.octant(bearing)]))
 }
 
-/** « 38 m » ou « 1,2 km ». */
+/** « 38 m », « environ 50 m », « moins de 100 m » ou « 1,2 km ». */
 @Composable
-private fun formatDistance(meters: Float): String =
-    if (meters < 1000f) {
-        stringResource(R.string.distance_m, meters.roundToInt())
-    } else {
+private fun formatDistance(shown: DistanceDisplay.Shown): String {
+    val m = shown.meters
+    if (shown.kind == DistanceDisplay.Kind.EXACT && m >= 1000) {
         val format = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
-        stringResource(R.string.distance_km, format.format(meters / 1000f))
+        return stringResource(R.string.distance_km, format.format(m / 1000f))
     }
+    return when (shown.kind) {
+        DistanceDisplay.Kind.EXACT -> stringResource(R.string.distance_m, m)
+        DistanceDisplay.Kind.ABOUT -> stringResource(R.string.distance_about, m)
+        DistanceDisplay.Kind.LESS_THAN -> stringResource(R.string.distance_less_than, m)
+    }
+}
 
 /** Les repères enregistrés (niveau, zone, place, note), du plus général au plus précis. */
 @Composable

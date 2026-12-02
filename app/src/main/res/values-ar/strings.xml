@@ -138,6 +138,8 @@
     <string name="dir_nw">الشمال الغربي</string>
     <string name="distance_m">%1$d م</string>
     <string name="distance_km">%1$s كم</string>
+    <string name="distance_about">حوالي %1$d م</string>
+    <string name="distance_less_than">أقل من %1$d م</string>
     <string name="photo_viewer_title">صورة العلامة</string>
     <string name="photo_none">لا توجد صورة محفوظة</string>
     <string name="action_close">إغلاق</string>
