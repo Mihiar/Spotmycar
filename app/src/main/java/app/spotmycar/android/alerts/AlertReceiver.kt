@@ -6,6 +6,7 @@ import android.content.Intent
 import app.spotmycar.android.R
 import app.spotmycar.android.data.AppSettings
 import app.spotmycar.android.data.ParkingStore
+import app.spotmycar.android.data.PendingParking
 import app.spotmycar.android.notify.Notifier
 import app.spotmycar.android.util.SpotText
 
@@ -20,6 +21,8 @@ class AlertReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 AlertScheduler.sync(appContext, ParkingStore.current(appContext))
+                // Android oublie aussi l'alarme qui vérifie une coupure Bluetooth récente.
+                PendingParking.ensureScheduled(appContext)
             }
 
             ACTION_ALERT -> showAlert(appContext, intent)

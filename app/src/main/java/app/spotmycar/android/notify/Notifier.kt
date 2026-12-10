@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.spotmycar.android.MainActivity
 import app.spotmycar.android.R
+import app.spotmycar.android.bluetooth.ParkingCommitReceiver
 import app.spotmycar.android.ui.theme.Smc
 import androidx.compose.ui.graphics.toArgb
 
@@ -25,6 +26,7 @@ object Notifier {
     private const val CHANNEL_SPOT = "parking_spot"
     private const val CHANNEL_ALERTS = "parking_alerts"
     private const val NOTIFICATION_SAVED = 1001
+    private const val NOTIFICATION_ASK = 1002
 
     fun canNotify(context: Context): Boolean {
         val permissionOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -47,6 +49,55 @@ object Notifier {
             extra = EXTRA_OPEN_DETAILS,
         )
     }
+
+    /**
+     * « Nouvelle place ? » : la voiture a de nouveau coupé le Bluetooth, mais la place
+     * enregistrée a un niveau ou une photo. On ne la remplace qu'avec l'accord de l'utilisateur.
+     */
+    @SuppressLint("MissingPermission")
+    fun showAskNewSpot(context: Context) {
+        if (!canNotify(context)) return
+        ensureChannels(context)
+        val text = context.getString(R.string.notification_ask_text)
+        val openApp = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val notification = NotificationCompat.Builder(context, CHANNEL_SPOT)
+            .setSmallIcon(R.drawable.ic_stat_pin)
+            .setColor(Smc.Blue.toArgb())
+            .setContentTitle(context.getString(R.string.notification_ask_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context,
+                    NOTIFICATION_ASK,
+                    openApp,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
+            .addAction(0, context.getString(R.string.notification_ask_new), answer(context, ParkingCommitReceiver.ACTION_ACCEPT_NEW))
+            .addAction(0, context.getString(R.string.notification_ask_keep), answer(context, ParkingCommitReceiver.ACTION_KEEP_OLD))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ASK, notification)
+        } catch (e: SecurityException) {
+            // Autorisation retirée entre-temps : la question reste posée dans l'app.
+        }
+    }
+
+    fun cancelAskNewSpot(context: Context) {
+        NotificationManagerCompat.from(context).cancel(NOTIFICATION_ASK)
+    }
+
+    private fun answer(context: Context, action: String): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            action.hashCode(),
+            Intent(context, ParkingCommitReceiver::class.java).setAction(action),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
 
     /** Une alerte (fermeture, durée, gratuité) : ouvre le guidage vers la voiture. */
     fun showAlert(context: Context, id: Int, title: String, text: String) {

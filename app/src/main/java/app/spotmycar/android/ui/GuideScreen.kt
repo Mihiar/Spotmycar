@@ -139,6 +139,8 @@ fun GuideScreen(
     val fusion = remember { PositionFusion(settings.strideMeters) }
     var estimate by remember { mutableStateOf<PositionFusion.Estimate?>(null) }
     var heading by remember { mutableStateOf<Float?>(null) }
+    /** Faux quand la boussole est perturbée (béton, métal) : on le dit et on ne promet plus rien. */
+    var compassReliable by remember { mutableStateOf(true) }
     /** Niveaux à monter (positif) ou à descendre (négatif), d'après le baromètre. */
     var levels by remember { mutableIntStateOf(0) }
 
@@ -158,7 +160,10 @@ fun GuideScreen(
         }
     }
     LaunchedEffect(spot.hasCoordinates) {
-        if (spot.hasCoordinates) Guidance.heading(context).collect { heading = it }
+        if (spot.hasCoordinates) Guidance.heading(context).collect {
+            heading = it.degrees
+            compassReliable = it.reliable
+        }
     }
     // Chaque pas avance la position dans la direction où pointe le téléphone.
     LaunchedEffect(stepsGranted, spot.hasCoordinates) {
@@ -173,7 +178,7 @@ fun GuideScreen(
                 } else {
                     compass
                 }
-                if (fusion.onStep(north)) estimate = fusion.current
+                if (fusion.onStep(north, compassReliable)) estimate = fusion.current
             }
         }
     }
@@ -225,13 +230,17 @@ fun GuideScreen(
         compass != null && position != null -> bearing - (compass + Guidance.declination(position))
         else -> bearing
     }
-    val arrived = distance != null && position != null && Guidance.isClose(distance, position.accuracy)
+    // Une position d'entrée de parking n'est pas la voiture : on n'annonce jamais « vous y êtes ».
+    val approachOnly = Reliability.isApproachOnly(spot)
+    val arrived = distance != null && position != null && !approachOnly &&
+        Guidance.isClose(distance, position.accuracy)
 
     // Fiabilité de la direction : celle de la place enregistrée et celle de la position actuelle.
     val uncertainty = if (position != null) maxOf(spot.accuracyMeters ?: 0f, position.accuracy) else null
     val reliable = uncertainty != null &&
         uncertainty <= RELIABLE_METERS &&
-        Reliability.grade(spot) == Reliability.Grade.HIGH
+        Reliability.positionGrade(spot) == Reliability.Grade.HIGH &&
+        (compass == null || compassReliable)
 
     // Radar de recul : des bips (et petites vibrations) qui accélèrent en s'approchant,
     // un long bip à l'arrivée, et un « tac-tac » quand le téléphone pointe vers la voiture.
@@ -330,6 +339,26 @@ fun GuideScreen(
                 background = Smc.SuccessSoft,
                 color = Smc.OnSuccessSoft,
                 dot = Smc.Success,
+            )
+        }
+
+        // Deux limites dites franchement : boussole perturbée, position = entrée du parking.
+        if (compass != null && !compassReliable && !arrived) {
+            Spacer(Modifier.height(8.dp))
+            Pill(
+                text = stringResource(R.string.guide_compass_calibrate),
+                background = Smc.WarnSoft,
+                color = Smc.OnWarnSoft,
+                dot = Smc.Warn,
+            )
+        }
+        if (approachOnly && !arrived) {
+            Spacer(Modifier.height(8.dp))
+            Pill(
+                text = stringResource(R.string.guide_entrance_only),
+                background = Smc.BlueSoft,
+                color = Smc.Text,
+                dot = Smc.Blue,
             )
         }
 

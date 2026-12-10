@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import app.spotmycar.android.data.HistoryStore
 import app.spotmycar.android.data.ParkingStore
+import app.spotmycar.android.data.PendingParking
 import app.spotmycar.android.notify.Notifier
 import app.spotmycar.android.ui.SpotMyCarRoot
 import app.spotmycar.android.ui.theme.SpotMyCarTheme
@@ -59,6 +60,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         resumeTick.intValue = resumeTick.intValue + 1
+        // Certaines marques (Xiaomi…) suppriment les alarmes : on reprogramme la vérification.
+        PendingParking.ensureScheduled(this)
     }
 
     private fun handleIntent(intent: Intent?) {

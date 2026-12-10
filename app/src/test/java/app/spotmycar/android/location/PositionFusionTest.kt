@@ -131,4 +131,21 @@ class PositionFusionTest {
         assertFalse(f.onStep(0f))
         assertNotNull(f.stride)
     }
+
+    @Test
+    fun `boussole perturbee - l'incertitude grandit quatre fois plus vite`() {
+        val good = PositionFusion()
+        val bad = PositionFusion()
+        good.onFix(Fix(lat, lng, 5f))
+        bad.onFix(Fix(lat, lng, 5f))
+        repeat(50) {
+            good.onStep(0f, headingReliable = true)
+            bad.onStep(0f, headingReliable = false)
+        }
+        assertEquals(5f + 50 * 0.15f, good.current!!.accuracy, 0.01f)
+        assertEquals(5f + 50 * 0.6f, bad.current!!.accuracy, 0.01f)
+        // Au bout d'une centaine de pas douteux, on n'annonce plus de distance.
+        repeat(50) { bad.onStep(0f, headingReliable = false) }
+        assertFalse(bad.current!!.usable)
+    }
 }
