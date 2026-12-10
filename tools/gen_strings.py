@@ -267,6 +267,12 @@ S = [
  ("arrived_title", "Found!", "Trouvée !", "وجدتها!"),
  ("arrived_body", "Your car is here.", "Votre voiture est ici.", "سيارتك هنا."),
  ("arrived_new", "Save another car", "Enregistrer une autre voiture", "تسجيل سيارة أخرى"),
+ ("notification_ask_title", "New parking spot?", "Nouvelle place ?", "مكان ركن جديد؟"),
+ ("notification_ask_text", "Your car's Bluetooth disconnected again. Did you park somewhere else? Your saved spot is kept until you answer.", "Le Bluetooth de la voiture s'est de nouveau coupé. Vous êtes-vous garé ailleurs ? La place enregistrée est gardée tant que vous ne répondez pas.", "انقطع بلوتوث السيارة مرة أخرى. هل ركنت في مكان آخر؟ يبقى المكان المحفوظ إلى أن تجيب."),
+ ("notification_ask_new", "New spot", "Nouvelle place", "مكان جديد"),
+ ("notification_ask_keep", "Keep saved spot", "Garder l'ancienne", "الاحتفاظ بالمكان المحفوظ"),
+ ("guide_compass_calibrate", "Compass disturbed: move your phone in a figure 8", "Boussole perturbée : faites un 8 avec le téléphone", "البوصلة مضطربة: حرّك هاتفك على شكل رقم 8"),
+ ("guide_entrance_only", "Saved position: the car park entrance. Then follow the level.", "Position enregistrée : l'entrée du parking. Ensuite, suivez le niveau.", "الموقع المحفوظ: مدخل الموقف. بعد ذلك اتبع الطابق."),
 ]
 
 def esc(text: str) -> str:

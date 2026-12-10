@@ -24,6 +24,13 @@ import app.spotmycar.android.data.AppSettings
 import app.spotmycar.android.data.HistoryStore
 import app.spotmycar.android.data.ParkingSpot
 import app.spotmycar.android.data.ParkingStore
+import app.spotmycar.android.data.PendingParking
+import app.spotmycar.android.bluetooth.ParkingCommitReceiver
+import app.spotmycar.android.R
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.res.stringResource
 import app.spotmycar.android.location.Barometer
 import app.spotmycar.android.location.DeviceCheck
 import app.spotmycar.android.location.LocationFetcher
@@ -71,6 +78,9 @@ fun SpotMyCarRoot(
     val settings = remember { AppSettings(context) }
     val spot by ParkingStore.spot.collectAsState()
     val history by HistoryStore.entries.collectAsState()
+    // Une coupure Bluetooth qui attend la réponse « Nouvelle place ? ».
+    remember { PendingParking.current(context) }
+    val pendingParking by PendingParking.pending.collectAsState()
 
     var screen by rememberSaveable { mutableStateOf(Screen.SPLASH) }
     // L'écran de lancement ne dure qu'un instant.
@@ -361,6 +371,27 @@ fun SpotMyCarRoot(
         }
         if (shareOpen && overlaySpot != null) {
             ShareSheet(spot = overlaySpot, onClose = { shareOpen = false })
+        }
+        if (pendingParking?.state == PendingParking.State.ASKING && screen != Screen.SPLASH) {
+            // La même question que la notification, au cas où elle n'a pas été vue.
+            AlertDialog(
+                onDismissRequest = { },
+                title = { Text(stringResource(R.string.notification_ask_title)) },
+                text = { Text(stringResource(R.string.notification_ask_text)) },
+                confirmButton = {
+                    TextButton(onClick = { ParkingCommitReceiver.acceptNew(context) }) {
+                        Text(stringResource(R.string.notification_ask_new), color = Smc.Blue)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { PendingParking.clear(context) }) {
+                        Text(stringResource(R.string.notification_ask_keep), color = Smc.Muted)
+                    }
+                },
+                containerColor = Smc.Surface,
+                titleContentColor = Smc.Text,
+                textContentColor = Smc.Muted,
+            )
         }
     }
 }

@@ -82,34 +82,50 @@ object Guidance {
             .coerceAtLeast(0L),
     )
 
+    /** Le cap du téléphone, et si la boussole est fiable à ce moment-là. */
+    data class Heading(val degrees: Float, val reliable: Boolean)
+
     /**
-     * Cap du téléphone en degrés par rapport au nord magnétique (0 = nord, 90 = est).
+     * Cap du téléphone en degrés par rapport au nord magnétique (0 = nord, 90 = est),
+     * avec la fiabilité de la boussole (voir [CompassQuality]).
      * Rien n'est émis si le téléphone n'a pas de boussole.
      */
-    fun heading(context: Context): Flow<Float> = callbackFlow {
+    fun heading(context: Context): Flow<Heading> = callbackFlow {
         val sensors = context.getSystemService(SensorManager::class.java)
         val sensor = sensors?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         if (sensors == null || sensor == null) {
             close()
             return@callbackFlow
         }
+        // Le capteur magnétique seul sert à connaître sa précision (calibration).
+        val magnetic = sensors.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
+        var magneticAccuracy = CompassQuality.ACCURACY_UNKNOWN
         val rotation = FloatArray(9)
         val orientation = FloatArray(3)
         var smoothed: Float? = null
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
+                if (event.sensor.type == Sensor.TYPE_MAGNETIC_FIELD) {
+                    magneticAccuracy = event.accuracy
+                    return
+                }
                 SensorManager.getRotationMatrixFromVector(rotation, event.values)
                 SensorManager.getOrientation(rotation, orientation)
                 val degrees = normalize(Math.toDegrees(orientation[0].toDouble()).toFloat())
                 // Lissage : la boussole tremble beaucoup, on adoucit sans retarder.
                 val previous = smoothed
-                smoothed = if (previous == null) degrees else normalize(previous + 0.2f * delta(previous, degrees))
-                smoothed?.let { trySend(it) }
+                val next = if (previous == null) degrees else normalize(previous + 0.2f * delta(previous, degrees))
+                smoothed = next
+                val headingError = if (event.values.size > 4) event.values[4] else null
+                trySend(Heading(next, CompassQuality.isReliable(magneticAccuracy, headingError)))
             }
 
-            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
+                if (sensor?.type == Sensor.TYPE_MAGNETIC_FIELD) magneticAccuracy = accuracy
+            }
         }
         sensors.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+        if (magnetic != null) sensors.registerListener(listener, magnetic, SensorManager.SENSOR_DELAY_NORMAL)
         awaitClose { sensors.unregisterListener(listener) }
     }
 

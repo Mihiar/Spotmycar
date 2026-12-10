@@ -4,12 +4,15 @@ import app.spotmycar.android.data.LocationSource
 import app.spotmycar.android.data.ParkingSpot
 
 /**
- * La fiabilité de la position enregistrée, de 0 à 100, calculée à partir de ce
- * que le téléphone a réellement capté (GPS, Bluetooth de la voiture, baromètre)
- * et de ce que l'utilisateur a confirmé (niveau, zone, place, photo).
+ * Ce que l'app sait vraiment de la place, en deux mesures séparées :
  *
- * Règle du prototype v2 : automatique par défaut ; le mode de secours ne
- * s'active que si la fiabilité est trop basse.
+ * - [positionGrade] : la position GPS enregistrée est-elle celle de la voiture, et précise ?
+ *   C'est elle seule qui autorise une direction « fiable » et l'annonce « vous y êtes ».
+ * - [score] (0 à 100) : position + repères confirmés par l'utilisateur (niveau, zone, place,
+ *   photo). Sert à la barre de fiabilité et au mode de secours.
+ *
+ * Une « dernière position connue » est souvent l'entrée du parking, pas la voiture :
+ * elle ne peut jamais donner une position « élevée ».
  */
 object Reliability {
     enum class Grade { HIGH, MEDIUM, LOW }
@@ -17,11 +20,26 @@ object Reliability {
     /** En dessous, on demande un geste à l'utilisateur (mode de secours). */
     const val FALLBACK_BELOW = 50
 
-    /** À partir d'ici, la direction est annoncée comme fiable. */
+    /** À partir d'ici, la barre est verte. */
     const val HIGH_FROM = 70
 
     private const val PRECISE_METERS = 25f
     private const val USABLE_METERS = 60f
+
+    /** La position enregistrée est-elle celle de la voiture, et à quel point ? */
+    fun positionGrade(spot: ParkingSpot): Grade {
+        val accuracy = spot.accuracyMeters
+        return when {
+            !spot.hasCoordinates || spot.source != LocationSource.GPS -> Grade.LOW
+            accuracy != null && accuracy <= PRECISE_METERS -> Grade.HIGH
+            accuracy != null && accuracy <= USABLE_METERS -> Grade.MEDIUM
+            else -> Grade.LOW
+        }
+    }
+
+    /** Vrai quand la position enregistrée est celle de l'entrée du parking (ou d'avant), pas de la voiture. */
+    fun isApproachOnly(spot: ParkingSpot): Boolean =
+        spot.hasCoordinates && spot.source == LocationSource.LAST_KNOWN
 
     fun score(spot: ParkingSpot): Int {
         var points = 0
@@ -35,10 +53,10 @@ object Reliability {
                 else -> 30
             }
         }
-        if (spot.auto) points += 10
-        if (spot.pressureHpa != null) points += 10
+        // Seuls les repères confirmés comptent : « enregistré automatiquement » ou
+        // « baromètre présent » ne disent rien de l'endroit où est la voiture.
         if (spot.level.isNotBlank()) points += 15
-        if (spot.zone.isNotBlank() || spot.place.isNotBlank()) points += 5
+        if (spot.zone.isNotBlank() || spot.place.isNotBlank()) points += 10
         if (spot.photoPath != null) points += 10
         return points.coerceIn(0, 98)
     }

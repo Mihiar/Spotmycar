@@ -112,13 +112,16 @@ class PositionFusion(strideMeters: Float = DEFAULT_STRIDE) {
 
     /**
      * Un pas détecté, le téléphone pointant vers [bearingDegrees] (0 = nord géographique).
+     * Avec une boussole douteuse ([headingReliable] faux), l'incertitude grandit bien plus vite :
+     * au bout d'une centaine de pas, on n'annonce plus de distance.
      * @return vrai si la position a avancé (il faut un point de départ).
      */
-    fun onStep(bearingDegrees: Float): Boolean {
+    fun onStep(bearingDegrees: Float, headingReliable: Boolean = true): Boolean {
         stepsSinceCalibration += 1
         val now = current ?: return false
         val (lat, lng) = offset(now.latitude, now.longitude, stride, bearingDegrees)
-        current = Estimate(lat, lng, now.accuracy + DRIFT_PER_STEP_METERS, Source.STEPS)
+        val drift = if (headingReliable) DRIFT_PER_STEP_METERS else DRIFT_PER_STEP_UNRELIABLE_METERS
+        current = Estimate(lat, lng, now.accuracy + drift, Source.STEPS)
         return true
     }
 
@@ -175,6 +178,8 @@ class PositionFusion(strideMeters: Float = DEFAULT_STRIDE) {
         const val MAX_STRIDE = 0.95f
         /** Erreur ajoutée à chaque pas (longueur de pas et boussole imparfaites). */
         const val DRIFT_PER_STEP_METERS = 0.15f
+        /** Erreur ajoutée à chaque pas quand la boussole est perturbée (sous terre, près du métal). */
+        const val DRIFT_PER_STEP_UNRELIABLE_METERS = 0.6f
 
         const val CALIBRATION_ACCURACY_METERS = 8f
         const val CALIBRATION_MIN_METERS = 30f

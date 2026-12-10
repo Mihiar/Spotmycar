@@ -23,6 +23,8 @@ souterrain où le GPS ne passe pas, et qui aide à la retrouver.
 | Android minimum | Android 8.0 (API 26) ; cible Android 16 (API 36) | API 36 est exigée par Google Play pour toute nouvelle app |
 | Podomètre | v1 : les pas font baisser la distance pendant le guidage quand le GPS ne passe plus (≈ 0,7 m par pas). v1.1 : enregistrer le trajet voiture → sortie et le refaire à l'envers | Décidé le 18 novembre 2026 : petit et sûr pour le lancement ; le trajet complet est la grande mise à jour suivante |
 | Ordre des sources pendant le guidage | Cascade du plus sûr au moins sûr : GPS précis (≤ 15 m) → pas depuis le dernier point sûr → position approximative (Wi-Fi, antennes) seulement si elle est plus précise et cohérente → dernière position connue (< 3 min) comme point de départ → au-delà de 60 m d'incertitude, les repères guident. Longueur du pas mesurée au GPS quand on marche dehors | Décidé le 26 novembre 2026 (`location/PositionFusion.kt`, testé par `PositionFusionTest`) |
+| Sauvegarde automatique | La coupure Bluetooth n'enregistre plus tout de suite : attente de 2 min (une reconnexion annule), vérification que la voiture est à l'arrêt (deuxième position GPS), puis comparaison avec la place existante. Une place avec niveau, zone, note ou photo n'est jamais remplacée sans réponse à « Nouvelle place ? » (notification ou app) | Décidé le 10 décembre 2026, phase 1 de l'audit (`bluetooth/ParkingDecision.kt`, testé par `ParkingDecisionTest`) |
+| Fiabilité | Deux mesures séparées : la position enregistrée (seul un GPS réel peut être « élevé » ; une dernière position connue = entrée du parking) et les repères. La boussole perturbée est signalée (« faites un 8 ») | Décidé le 10 décembre 2026, phase 1 de l'audit (`Reliability.kt`, `CompassQuality.kt`, testés) |
 
 ## Principes du produit
 
@@ -83,7 +85,10 @@ app/src/main/java/app/spotmycar/android/
   location/LocationFetcher.kt  obtenir la position sans bloquer
   location/Guidance.kt         position en direct et boussole pour le guidage
   location/PlaceNamer.kt       nom du lieu (« Carrefour Anfa »), si Internet le permet
-  bluetooth/CarBluetoothReceiver.kt   LE cœur : déconnexion Bluetooth -> place notée
+  bluetooth/CarBluetoothReceiver.kt   LE cœur : (dé)connexion Bluetooth -> coupure notée ou annulée
+  bluetooth/ParkingDecision.kt  règles : coupure courte, encore en route, même place, « Nouvelle place ? »
+  bluetooth/ParkingCommitReceiver.kt  vérification 2 min après la coupure ; réponse à « Nouvelle place ? »
+  data/PendingParking.kt       la coupure en attente de vérification ou de réponse
   bluetooth/BluetoothHelper.kt appareils associés, état de l'automatique
   alerts/AlertScheduler.kt     programme les alertes (fermeture, durée, gratuité)
   alerts/AlertReceiver.kt      affiche l'alerte ; reprogramme après redémarrage
@@ -92,7 +97,8 @@ app/src/main/java/app/spotmycar/android/
   location/StepCounter.kt      podomètre : signal à chaque pas (capteur du téléphone)
   location/PositionFusion.kt   « où suis-je ? » : cascade GPS → pas → position approximative, longueur du pas mesurée
   location/Barometer.kt        baromètre : pression près de la voiture, écart de niveaux au retour
-  location/Reliability.kt      score de fiabilité (0 à 100) et seuil du mode de secours
+  location/Reliability.kt      fiabilité de la position (GPS réel ou entrée du parking) et score des repères
+  location/CompassQuality.kt   boussole fiable ou perturbée (calibration)
   ui/theme/Theme.kt            couleurs et police de la direction « clair bleu » (prototype v2)
   ui/Common.kt, Widgets.kt     briques visuelles : boutons, cartes, spirale, lignes de signal, fiabilité
   ui/HomeScreen.kt             accueil : cartes « Park my car » et « Find my car »
@@ -123,6 +129,9 @@ docs/                          page web + politique de confidentialité (GitHub 
 - [x] Accueil à boutons ronds, historique retiré de l'accueil, troisième onglet = Réglages (16 nov. 2026).
       **Pas encore testé sur téléphone.**
 - [x] Page web aux couleurs du thème bleu ; bouton de téléchargement relié au dépôt (16 nov. 2026)
+- [x] Phase 1 de l'audit (10 déc. 2026) : 4 défauts P0 corrigés (sauvegarde automatique vérifiée et protégée,
+      entrée du parking ≠ voiture, boussole perturbée signalée). Testé par des tests automatiques ;
+      **pas encore testé sur téléphone.**
 - [ ] Test sur le Xiaomi : parcours manuel, parking sans GPS, Bluetooth automatique, alertes, boussole,
       baromètre (changement d'étage) et mode de secours
 - [ ] Clé de signature créée et mise à l'abri

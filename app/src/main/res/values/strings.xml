@@ -302,4 +302,12 @@
     <string name="receipt_status">STATUS</string>
     <string name="receipt_found">FOUND</string>
     <string name="receipt_thanks">Thanks, drive safe!</string>
+
+    <!-- Phase 1 de l'audit : « Nouvelle place ? », boussole, entrée du parking -->
+    <string name="notification_ask_title">New parking spot?</string>
+    <string name="notification_ask_text">Your car\'s Bluetooth disconnected again. Did you park somewhere else? Your saved spot is kept until you answer.</string>
+    <string name="notification_ask_new">New spot</string>
+    <string name="notification_ask_keep">Keep saved spot</string>
+    <string name="guide_compass_calibrate">Compass disturbed: move your phone in a figure 8</string>
+    <string name="guide_entrance_only">Saved position: the car park entrance. Then follow the level.</string>
 </resources>

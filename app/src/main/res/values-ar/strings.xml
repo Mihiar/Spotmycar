@@ -299,4 +299,12 @@
     <string name="receipt_status">الحالة</string>
     <string name="receipt_found">وُجدت</string>
     <string name="receipt_thanks">شكراً، طريق السلامة!</string>
+
+    <!-- Phase 1 de l'audit : « Nouvelle place ? », boussole, entrée du parking -->
+    <string name="notification_ask_title">مكان ركن جديد؟</string>
+    <string name="notification_ask_text">انقطع بلوتوث السيارة مرة أخرى. هل ركنت في مكان آخر؟ يبقى المكان المحفوظ إلى أن تجيب.</string>
+    <string name="notification_ask_new">مكان جديد</string>
+    <string name="notification_ask_keep">الاحتفاظ بالمكان المحفوظ</string>
+    <string name="guide_compass_calibrate">البوصلة مضطربة: حرّك هاتفك على شكل رقم 8</string>
+    <string name="guide_entrance_only">الموقع المحفوظ: مدخل الموقف. بعد ذلك اتبع الطابق.</string>
 </resources>

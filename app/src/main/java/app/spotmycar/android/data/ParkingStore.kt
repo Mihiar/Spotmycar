@@ -71,6 +71,8 @@ object ParkingStore {
         write(prefs(context), spot)
         state.value = spot
         AlertScheduler.sync(context, spot)
+        // Une place notée (à la main ou après vérification) rend caduque toute coupure en attente.
+        if (PendingParking.current(context) != null) PendingParking.clear(context)
     }
 
     /** Modifie la place en cours, s'il y en a une. */

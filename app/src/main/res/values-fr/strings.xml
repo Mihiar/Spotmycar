@@ -299,4 +299,12 @@
     <string name="receipt_status">STATUT</string>
     <string name="receipt_found">RETROUVÉE</string>
     <string name="receipt_thanks">Merci et bonne route !</string>
+
+    <!-- Phase 1 de l'audit : « Nouvelle place ? », boussole, entrée du parking -->
+    <string name="notification_ask_title">Nouvelle place ?</string>
+    <string name="notification_ask_text">Le Bluetooth de la voiture s\'est de nouveau coupé. Vous êtes-vous garé ailleurs ? La place enregistrée est gardée tant que vous ne répondez pas.</string>
+    <string name="notification_ask_new">Nouvelle place</string>
+    <string name="notification_ask_keep">Garder l\'ancienne</string>
+    <string name="guide_compass_calibrate">Boussole perturbée : faites un 8 avec le téléphone</string>
+    <string name="guide_entrance_only">Position enregistrée : l\'entrée du parking. Ensuite, suivez le niveau.</string>
 </resources>
