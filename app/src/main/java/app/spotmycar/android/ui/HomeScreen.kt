@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.spotmycar.android.R
 import app.spotmycar.android.bluetooth.BluetoothHelper
+import app.spotmycar.android.bluetooth.ParkingCommitReceiver
+import app.spotmycar.android.data.ParkingStore
 import app.spotmycar.android.data.LocationSource
 import app.spotmycar.android.data.ParkingSpot
 import app.spotmycar.android.data.PastSpot
@@ -208,6 +210,9 @@ fun HomeScreen(
                 size = if (spot != null) BIG_BUTTON else NORMAL_BUTTON,
                 onClick = {
                     if (spot != null) {
+                        onFind()
+                    } else if (ParkingCommitReceiver.confirmNow(context) && ParkingStore.current(context) != null) {
+                        // La coupure Bluetooth attendait encore sa vérification : confirmée à l'instant.
                         onFind()
                     } else {
                         Toast.makeText(context, R.string.home_no_car, Toast.LENGTH_SHORT).show()

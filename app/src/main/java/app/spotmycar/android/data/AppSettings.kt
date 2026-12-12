@@ -22,6 +22,14 @@ class AppSettings(context: Context) {
         get() = prefs.getString(K_CAR_NAME, null)
         set(value) = prefs.edit().putString(K_CAR_NAME, value).apply()
 
+    /**
+     * Mode test : une notification à chaque signal Bluetooth (n'importe quel appareil)
+     * et une vérification après 30 secondes au lieu de 2 minutes.
+     */
+    var testMode: Boolean
+        get() = prefs.getBoolean(K_TEST_MODE, false)
+        set(value) = prefs.edit().putBoolean(K_TEST_MODE, value).apply()
+
     // ── Introduction ────────────────────────────────────────────────────────
     var onboardingDone: Boolean
         get() = prefs.getBoolean(K_ONBOARDING_DONE, false)
@@ -76,6 +84,7 @@ class AppSettings(context: Context) {
         const val K_AUTO_SAVE = "auto_save_enabled"
         const val K_CAR_ADDRESS = "car_address"
         const val K_CAR_NAME = "car_name"
+        const val K_TEST_MODE = "auto_save_test_mode"
         const val K_ONBOARDING_DONE = "onboarding_done"
         const val K_CLOSING_ON = "alert_closing"
         const val K_CLOSING_MIN = "alert_closing_minutes"

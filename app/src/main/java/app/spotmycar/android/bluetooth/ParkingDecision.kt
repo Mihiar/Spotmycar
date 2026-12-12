@@ -26,6 +26,12 @@ object ParkingDecision {
     /** Délai avant de confirmer une coupure. */
     const val CONFIRM_DELAY_MILLIS = 2L * 60L * 1000L
 
+    /** Délai en mode test, pour voir le résultat sans attendre dans le parking. */
+    const val TEST_CONFIRM_DELAY_MILLIS = 30L * 1000L
+
+    fun confirmDelay(testMode: Boolean): Long =
+        if (testMode) TEST_CONFIRM_DELAY_MILLIS else CONFIRM_DELAY_MILLIS
+
     /** Deux positions plus proches que ça : même stationnement. */
     const val SAME_PLACE_METERS = 75f
 
