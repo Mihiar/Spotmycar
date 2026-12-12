@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.spotmycar.android.MainActivity
 import app.spotmycar.android.R
+import app.spotmycar.android.bluetooth.BluetoothLog
 import app.spotmycar.android.bluetooth.ParkingCommitReceiver
 import app.spotmycar.android.ui.theme.Smc
 import androidx.compose.ui.graphics.toArgb
@@ -27,6 +28,7 @@ object Notifier {
     private const val CHANNEL_ALERTS = "parking_alerts"
     private const val NOTIFICATION_SAVED = 1001
     private const val NOTIFICATION_ASK = 1002
+    private const val NOTIFICATION_TEST = 1003
 
     fun canNotify(context: Context): Boolean {
         val permissionOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -85,6 +87,33 @@ object Notifier {
         } catch (e: SecurityException) {
             // Autorisation retirée entre-temps : la question reste posée dans l'app.
         }
+    }
+
+    /** Mode test : chaque signal Bluetooth reçu s'affiche tout de suite, avec ce que l'app en fait. */
+    fun showTestEvent(context: Context, connected: Boolean, deviceName: String?, outcome: BluetoothLog.Outcome) {
+        val name = deviceName ?: context.getString(R.string.bt_device_unknown)
+        val text = context.getString(
+            if (connected) R.string.notification_test_connected else R.string.notification_test_disconnected,
+            name,
+            context.getString(outcomeText(outcome)),
+        )
+        post(
+            context = context,
+            channel = CHANNEL_SPOT,
+            id = NOTIFICATION_TEST,
+            title = context.getString(R.string.notification_test_title),
+            text = text,
+            extra = EXTRA_OPEN_DETAILS,
+        )
+    }
+
+    /** La phrase qui dit ce que l'app a fait d'un signal Bluetooth (notification et Réglages). */
+    fun outcomeText(outcome: BluetoothLog.Outcome): Int = when (outcome) {
+        BluetoothLog.Outcome.AUTO_OFF -> R.string.bt_outcome_auto_off
+        BluetoothLog.Outcome.NO_CAR -> R.string.bt_outcome_no_car
+        BluetoothLog.Outcome.OTHER_DEVICE -> R.string.bt_outcome_other
+        BluetoothLog.Outcome.WAITING -> R.string.bt_outcome_waiting
+        BluetoothLog.Outcome.RECONNECTED -> R.string.bt_outcome_reconnected
     }
 
     fun cancelAskNewSpot(context: Context) {

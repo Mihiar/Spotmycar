@@ -77,7 +77,7 @@ object PendingParking {
         state.value = pending
         loaded = true
         Notifier.cancelAskNewSpot(context)
-        schedule(context, disconnectedAt + ParkingDecision.CONFIRM_DELAY_MILLIS)
+        schedule(context, disconnectedAt + confirmDelay(context))
     }
 
     /** La vérification a besoin de l'utilisateur. */
@@ -106,9 +106,12 @@ object PendingParking {
     fun ensureScheduled(context: Context) {
         val now = current(context) ?: return
         if (now.state != State.WAITING) return
-        val due = now.disconnectedAt + ParkingDecision.CONFIRM_DELAY_MILLIS
+        val due = now.disconnectedAt + confirmDelay(context)
         schedule(context, maxOf(due, System.currentTimeMillis() + 5_000L))
     }
+
+    private fun confirmDelay(context: Context): Long =
+        ParkingDecision.confirmDelay(AppSettings(context).testMode)
 
     private fun schedule(context: Context, atMillis: Long) {
         val alarms = context.getSystemService(AlarmManager::class.java) ?: return

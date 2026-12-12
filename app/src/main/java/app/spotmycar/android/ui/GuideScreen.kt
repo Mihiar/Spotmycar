@@ -362,6 +362,18 @@ fun GuideScreen(
             )
         }
 
+        // Aucune position enregistrée (localisation coupée, pas de GPS) : pas de carte ni de
+        // flèche possibles. On le dit, au lieu de laisser un écran qui semble « ne rien faire ».
+        if (!spot.hasCoordinates && !arrived) {
+            Spacer(Modifier.height(8.dp))
+            Pill(
+                text = stringResource(R.string.guide_no_position),
+                background = Smc.WarnSoft,
+                color = Smc.OnWarnSoft,
+                dot = Smc.Warn,
+            )
+        }
+
         if (levels != 0) {
             Spacer(Modifier.height(14.dp))
             FloorCard(levels = levels, carLevel = spot.level)

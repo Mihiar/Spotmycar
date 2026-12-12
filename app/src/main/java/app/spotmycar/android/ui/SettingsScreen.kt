@@ -3,6 +3,7 @@ package app.spotmycar.android.ui
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import android.Manifest
 import android.os.Build
+import android.os.PowerManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -55,6 +57,9 @@ import app.spotmycar.android.ui.theme.Smc
 import app.spotmycar.android.BuildConfig
 import app.spotmycar.android.R
 import app.spotmycar.android.bluetooth.BluetoothHelper
+import app.spotmycar.android.bluetooth.BluetoothLog
+import app.spotmycar.android.data.PendingParking
+import app.spotmycar.android.util.SpotText
 import app.spotmycar.android.bluetooth.PairedDevice
 import app.spotmycar.android.data.AppSettings
 import app.spotmycar.android.location.LocationFetcher
@@ -76,6 +81,7 @@ fun SettingsScreen(resumeTick: Int, onOpenAlerts: () -> Unit, onReplayIntro: () 
     var autoEnabled by remember { mutableStateOf(settings.autoSaveEnabled) }
     var carAddress by remember { mutableStateOf(settings.carAddress) }
     var showDisclosure by remember { mutableStateOf(false) }
+    var testMode by remember { mutableStateOf(settings.testMode) }
     var radarSound by remember { mutableStateOf(settings.radarSound) }
     var radarVibration by remember { mutableStateOf(settings.radarVibration) }
 
@@ -84,6 +90,9 @@ fun SettingsScreen(resumeTick: Int, onOpenAlerts: () -> Unit, onReplayIntro: () 
     val backgroundGranted = remember(resumeTick, refresh) { LocationFetcher.hasBackgroundPermission(context) }
     val notificationsGranted = remember(resumeTick, refresh) { Notifier.canNotify(context) }
     val devices = remember(resumeTick, refresh) { BluetoothHelper.pairedDevices(context) }
+    val batteryFree = remember(resumeTick, refresh) {
+        context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
+    }
 
     // Après un refus définitif, ces demandes ouvrent d'elles-mêmes les paramètres de l'app.
     val bluetoothGate = rememberPermissionGate(Manifest.permission.BLUETOOTH_CONNECT) { refresh += 1 }
@@ -250,8 +259,44 @@ fun SettingsScreen(resumeTick: Int, onOpenAlerts: () -> Unit, onReplayIntro: () 
                     },
                 )
 
+                if (!notificationsGranted) {
+                    Text(
+                        text = stringResource(R.string.notifications_blocked_warning),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Smc.Warn,
+                    )
+                }
+
                 TextButton(onClick = { Actions.openAppSettings(context) }) {
                     Text(text = stringResource(R.string.action_app_settings))
+                }
+
+                HorizontalDivider(color = Smc.Border)
+                BluetoothLogBlock(resumeTick = resumeTick)
+
+                // Mode test : pour vérifier le Bluetooth sans attendre 2 minutes.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.test_mode_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = stringResource(R.string.test_mode_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Smc.Muted,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    SmcSwitch(
+                        checked = testMode,
+                        onCheckedChange = { on ->
+                            testMode = on
+                            settings.testMode = on
+                        },
+                    )
                 }
             }
         }
@@ -274,11 +319,28 @@ fun SettingsScreen(resumeTick: Int, onOpenAlerts: () -> Unit, onReplayIntro: () 
             ) {
                 Text(text = stringResource(R.string.reliability_autostart))
             }
-            OutlinedButton(
-                onClick = { Actions.openBatterySettings(context) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(text = stringResource(R.string.reliability_battery))
+            if (batteryFree) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = null,
+                        tint = Smc.Success,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.reliability_battery_done),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Smc.Success,
+                    )
+                }
+            } else {
+                OutlinedButton(
+                    onClick = { Actions.openBatterySettings(context) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(text = stringResource(R.string.reliability_battery))
+                }
             }
         }
 
@@ -381,6 +443,108 @@ fun SettingsScreen(resumeTick: Int, onOpenAlerts: () -> Unit, onReplayIntro: () 
             },
         )
     }
+}
+
+/**
+ * Le dernier signal Bluetooth reçu et ce qu'il est devenu. Pour un test raté, c'est ici
+ * qu'on voit où ça bloque : rien reçu (téléphone qui bloque l'app), mauvais appareil,
+ * pas de position (localisation coupée), vérification jamais faite (alarme bloquée).
+ */
+@Composable
+private fun BluetoothLogBlock(resumeTick: Int) {
+    val context = LocalContext.current
+    val carOff = remember(resumeTick) { BluetoothLog.lastEvent(context, BluetoothLog.Slot.CAR_OFF) }
+    val carOn = remember(resumeTick) { BluetoothLog.lastEvent(context, BluetoothLog.Slot.CAR_ON) }
+    val other = remember(resumeTick) { BluetoothLog.lastEvent(context, BluetoothLog.Slot.OTHER) }
+    val position = remember(resumeTick) { BluetoothLog.lastPosition(context) }
+    val check = remember(resumeTick) { BluetoothLog.lastCheck(context) }
+    val waitingCheck = remember(resumeTick) {
+        PendingParking.current(context)?.state == PendingParking.State.WAITING
+    }
+    val newestCar = maxOf(carOff?.at ?: 0L, carOn?.at ?: 0L)
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = stringResource(R.string.bt_log_title),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+        )
+        if (carOff == null && carOn == null && other == null) {
+            Text(
+                text = stringResource(R.string.bt_log_none),
+                style = MaterialTheme.typography.bodySmall,
+                color = Smc.Muted,
+            )
+        }
+        if (carOff != null) {
+            EventLines(carOff)
+            if (position != null) {
+                Text(
+                    text = stringResource(
+                        when (position) {
+                            BluetoothLog.Position.GPS -> R.string.bt_log_position_gps
+                            BluetoothLog.Position.LAST_KNOWN -> R.string.bt_log_position_entrance
+                            BluetoothLog.Position.NONE_LOCATION_OFF -> R.string.bt_log_position_off
+                            BluetoothLog.Position.NONE -> R.string.bt_log_position_none
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (position == BluetoothLog.Position.GPS) Smc.Muted else Smc.Warn,
+                )
+            }
+            if (check != null) {
+                Text(
+                    text = stringResource(
+                        when (check.verdict) {
+                            BluetoothLog.Verdict.SAVED -> R.string.bt_log_check_saved
+                            BluetoothLog.Verdict.SAME_PLACE -> R.string.bt_log_check_same
+                            BluetoothLog.Verdict.ASKED -> R.string.bt_log_check_asked
+                            BluetoothLog.Verdict.DRIVING -> R.string.bt_log_check_driving
+                        },
+                        SpotText.clock(context, check.at),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Smc.Muted,
+                )
+            } else if (waitingCheck) {
+                Text(
+                    text = stringResource(R.string.bt_log_check_late),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Smc.Muted,
+                )
+            }
+        }
+        // La reconnexion, seulement si elle suit la coupure (sinon elle est déjà dépassée).
+        if (carOn != null && carOn.at > (carOff?.at ?: 0L)) {
+            Spacer(Modifier.height(4.dp))
+            EventLines(carOn)
+        }
+        // Un autre appareil : utile surtout pour voir qu'on a testé avec le mauvais.
+        if (other != null && other.at > newestCar) {
+            Spacer(Modifier.height(4.dp))
+            EventLines(other)
+        }
+    }
+}
+
+/** Un signal reçu : « Ma voiture déconnecté à 14:32 » et ce que l'app en a fait. */
+@Composable
+private fun EventLines(event: BluetoothLog.Event) {
+    val context = LocalContext.current
+    val name = event.deviceName ?: stringResource(R.string.bt_device_unknown)
+    Text(
+        text = stringResource(
+            if (event.connected) R.string.bt_log_connected else R.string.bt_log_disconnected,
+            name,
+            SpotText.clock(context, event.at),
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    Text(
+        text = stringResource(Notifier.outcomeText(event.outcome)),
+        style = MaterialTheme.typography.bodySmall,
+        color = Smc.Muted,
+    )
 }
 
 @Composable

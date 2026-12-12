@@ -72,4 +72,10 @@ class ParkingDecisionTest {
     fun `verification tres en retard - 400 m en 9 min de marche, c'est un stationnement`() {
         assertFalse(ParkingDecision.stillDriving(400f, 9 * minute))
     }
+
+    @Test
+    fun `mode test - verification apres 30 secondes au lieu de 2 minutes`() {
+        assertEquals(30_000L, ParkingDecision.confirmDelay(testMode = true))
+        assertEquals(2 * minute, ParkingDecision.confirmDelay(testMode = false))
+    }
 }
