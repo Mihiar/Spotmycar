@@ -197,6 +197,10 @@
     <string name="home_replace_title">Replace the saved car?</string>
     <string name="home_replace_body">The current spot will move to the history and its photo will be deleted.</string>
     <string name="home_replace_confirm">Replace</string>
+    <string name="home_park_action">Save my spot</string>
+    <string name="home_find_action">Take me to my car</string>
+    <string name="home_park_again">Park somewhere else</string>
+    <string name="home_already_parked">Already parked?</string>
     <string name="detect_title">Automatic detection…</string>
     <string name="detect_sub">Nothing to type</string>
     <string name="signal_checking">Checking…</string>
