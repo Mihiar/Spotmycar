@@ -196,6 +196,10 @@
     <string name="home_replace_title">Remplacer la voiture enregistrée ?</string>
     <string name="home_replace_body">La place actuelle ira dans l\'historique et sa photo sera supprimée.</string>
     <string name="home_replace_confirm">Remplacer</string>
+    <string name="home_park_action">Garer ma voiture</string>
+    <string name="home_find_action">Retrouver ma voiture</string>
+    <string name="home_park_again">Garer ailleurs</string>
+    <string name="home_already_parked">Déjà garé ?</string>
     <string name="detect_title">Détection automatique…</string>
     <string name="detect_sub">Aucune saisie nécessaire</string>
     <string name="signal_checking">Vérification…</string>

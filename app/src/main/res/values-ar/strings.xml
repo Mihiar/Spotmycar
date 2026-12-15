@@ -196,6 +196,10 @@
     <string name="home_replace_title">استبدال السيارة المسجّلة؟</string>
     <string name="home_replace_body">سينتقل المكان الحالي إلى السجل وستُحذف صورته.</string>
     <string name="home_replace_confirm">استبدال</string>
+    <string name="home_park_action">احفظ مكان سيارتي</string>
+    <string name="home_find_action">اعثر على سيارتي</string>
+    <string name="home_park_again">اركن في مكان آخر</string>
+    <string name="home_already_parked">هل ركنت سيارتك؟</string>
     <string name="detect_title">كشف تلقائي…</string>
     <string name="detect_sub">لا حاجة لإدخال أي شيء</string>
     <string name="signal_checking">جارٍ التحقق…</string>
