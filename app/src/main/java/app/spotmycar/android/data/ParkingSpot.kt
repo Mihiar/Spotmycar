@@ -18,6 +18,10 @@ data class Fix(
     val longitude: Double,
     val accuracyMeters: Float?,
     val source: LocationSource,
+    /** L'heure de la mesure : une position vieille de dix minutes n'est pas celle de la voiture. */
+    val takenAt: Long? = null,
+    /** Vitesse au moment de la mesure, si le téléphone la donne. */
+    val speedMps: Float? = null,
 )
 
 /**

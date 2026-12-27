@@ -2,6 +2,8 @@ package app.spotmycar.android.bluetooth
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.spotmycar.android.data.LocationSource
+import app.spotmycar.android.data.PendingParking
 
 /**
  * Le « carnet de bord » du Bluetooth : les derniers signaux reçus et la dernière vérification.
@@ -32,7 +34,7 @@ object BluetoothLog {
     }
 
     /** Résultat de la vérification, quelques minutes après la coupure. */
-    enum class Verdict { SAVED, SAME_PLACE, ASKED, DRIVING }
+    enum class Verdict { SAVED, SAME_PLACE, ASKED, DRIVING, STILL_CONNECTED }
 
     data class Event(
         val at: Long,
@@ -44,7 +46,7 @@ object BluetoothLog {
     data class Check(val at: Long, val verdict: Verdict)
 
     /** La position notée à la coupure. Sans elle : pas de carte ni de flèche au retour. */
-    enum class Position { GPS, LAST_KNOWN, NONE_LOCATION_OFF, NONE }
+    enum class Position { GPS, LAST_KNOWN, NONE_LOCATION_OFF, NONE_NO_BACKGROUND, NONE }
 
     /**
      * Trois cases, pour qu'un signal n'efface pas l'autre : la dernière coupure de la
@@ -92,6 +94,14 @@ object BluetoothLog {
         prefs(context).edit().putString(K_POSITION, position.name).apply()
     }
 
+    /** Note la qualité de la position gardée pour la coupure de [disconnectedAt], si elle attend toujours. */
+    fun recordBestPosition(context: Context, disconnectedAt: Long) {
+        val pending = PendingParking.current(context)?.takeIf { it.disconnectedAt == disconnectedAt } ?: return
+        val fix = pending.fix ?: return
+        val source = ParkingFix.asParked(fix, disconnectedAt).source
+        recordPosition(context, if (source == LocationSource.GPS) Position.GPS else Position.LAST_KNOWN)
+    }
+
     /** La position notée à la dernière coupure de la voiture, si on l'a cherchée. */
     fun lastPosition(context: Context): Position? =
         parse<Position>(prefs(context).getString(K_POSITION, null))
@@ -110,6 +120,16 @@ object BluetoothLog {
         if (at <= 0L) return null
         val verdict = parse<Verdict>(p.getString(K_CHECK_VERDICT, null)) ?: return null
         return Check(at, verdict)
+    }
+
+    /**
+     * Vrai quand la voiture s'est connectée après [savedAt] sans que sa coupure ait été reçue
+     * ensuite : elle a sans doute roulé, et la place affichée est l'ancienne.
+     */
+    fun missedCut(context: Context, savedAt: Long): Boolean {
+        val on = lastEvent(context, Slot.CAR_ON)?.at ?: return false
+        val off = lastEvent(context, Slot.CAR_OFF)?.at ?: 0L
+        return on > savedAt && on > off
     }
 
     private inline fun <reified T : Enum<T>> parse(value: String?): T? =

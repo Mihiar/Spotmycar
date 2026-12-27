@@ -121,6 +121,7 @@ fun SpotMyCarRoot(
     // Arrivée depuis une alerte : directement le guidage.
     LaunchedEffect(openGuideRequest) {
         if (openGuideRequest) {
+            ParkingCommitReceiver.confirmNow(context)
             if (ParkingStore.current(context) != null) screen = Screen.GUIDE
             onOpenGuideConsumed()
         }
@@ -296,7 +297,12 @@ fun SpotMyCarRoot(
                             history = history,
                             resumeTick = resumeTick,
                             onParked = onParked,
-                            onFind = { screen = Screen.GUIDE },
+                            onFind = {
+                                // Une nouvelle coupure attend peut-être encore sa vérification : sans cela
+                                // on guiderait vers la place d'avant.
+                                ParkingCommitReceiver.confirmNow(context)
+                                screen = Screen.GUIDE
+                            },
                             onEdit = {
                                 saveIsNew = false
                                 saveWithPhoto = false

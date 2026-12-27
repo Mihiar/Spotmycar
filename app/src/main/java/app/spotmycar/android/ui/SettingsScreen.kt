@@ -485,6 +485,7 @@ private fun BluetoothLogBlock(resumeTick: Int) {
                             BluetoothLog.Position.GPS -> R.string.bt_log_position_gps
                             BluetoothLog.Position.LAST_KNOWN -> R.string.bt_log_position_entrance
                             BluetoothLog.Position.NONE_LOCATION_OFF -> R.string.bt_log_position_off
+                            BluetoothLog.Position.NONE_NO_BACKGROUND -> R.string.bt_log_position_no_background
                             BluetoothLog.Position.NONE -> R.string.bt_log_position_none
                         },
                     ),
@@ -500,6 +501,7 @@ private fun BluetoothLogBlock(resumeTick: Int) {
                             BluetoothLog.Verdict.SAME_PLACE -> R.string.bt_log_check_same
                             BluetoothLog.Verdict.ASKED -> R.string.bt_log_check_asked
                             BluetoothLog.Verdict.DRIVING -> R.string.bt_log_check_driving
+                            BluetoothLog.Verdict.STILL_CONNECTED -> R.string.bt_log_check_connected
                         },
                         SpotText.clock(context, check.at),
                     ),

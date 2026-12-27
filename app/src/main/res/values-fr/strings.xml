@@ -310,7 +310,7 @@
     <string name="notification_ask_new">Nouvelle place</string>
     <string name="notification_ask_keep">Garder l\'ancienne</string>
     <string name="guide_compass_calibrate">Boussole perturbée : faites un 8 avec le téléphone</string>
-    <string name="guide_entrance_only">Position enregistrée : l\'entrée du parking. Ensuite, suivez le niveau.</string>
+    <string name="guide_entrance_only">Position approximative (souvent l\'entrée du parking). Ensuite, suivez le niveau.</string>
     <string name="notification_test_title">Test Bluetooth</string>
     <string name="notification_test_disconnected">%1$s déconnecté. %2$s</string>
     <string name="notification_test_connected">%1$s connecté. %2$s</string>
@@ -338,4 +338,13 @@
     <string name="bt_log_position_entrance">Position : la dernière connue (souvent l\'entrée du parking).</string>
     <string name="bt_log_position_off">Position : aucune, la localisation était coupée. Sans elle, pas de carte au retour.</string>
     <string name="bt_log_position_none">Position : aucune, pas de signal GPS ici.</string>
+    <string name="guide_searching">Recherche de votre position. Si rien ne vient, allez un instant à l\'air libre.</string>
+    <string name="guide_location_off">La localisation du téléphone est coupée : sans elle, ni distance ni flèche.</string>
+    <string name="guide_not_precise">Seule la position approximative est autorisée. Autorisez la position exacte pour être guidé.</string>
+    <string name="guide_allow_precise">Autoriser la position exacte</string>
+    <string name="guide_car_near">Bluetooth de la voiture capté : elle est tout près</string>
+    <string name="guide_spot_outdated">La voiture a servi depuis : cette place est peut-être l\'ancienne.</string>
+    <string name="notification_locating">Je note où est la voiture…</string>
+    <string name="bt_log_position_no_background">Position : aucune, la localisation n\'est pas sur « Toujours autoriser ».</string>
+    <string name="bt_log_check_connected">Vérification à %1$s : la voiture était encore connectée, ignoré.</string>
 </resources>

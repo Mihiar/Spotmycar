@@ -2,6 +2,7 @@ package app.spotmycar.android.ui
 
 import android.Manifest
 import android.location.Location
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -35,6 +36,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,10 +70,13 @@ import kotlin.math.cos
 import androidx.compose.runtime.mutableStateListOf
 import org.osmdroid.util.GeoPoint
 import app.spotmycar.android.R
+import app.spotmycar.android.bluetooth.BluetoothLog
+import app.spotmycar.android.bluetooth.CarLink
 import app.spotmycar.android.data.FindSession
 import app.spotmycar.android.data.AppSettings
 import app.spotmycar.android.data.ParkingSpot
 import app.spotmycar.android.location.Barometer
+import app.spotmycar.android.location.DeviceCheck
 import app.spotmycar.android.location.Guidance
 import app.spotmycar.android.location.LocationFetcher
 import app.spotmycar.android.location.PositionFusion
@@ -109,6 +114,13 @@ fun GuideScreen(
 ) {
     val context = LocalContext.current
     var permissionTick by remember { mutableIntStateOf(0) }
+    // Sans ces deux-là, le téléphone ne donne rien d'exploitable : on le dit et on propose le réglage.
+    val locationOn = remember(resumeTick) { DeviceCheck.isLocationOn(context) }
+    val precise = remember(permissionTick, resumeTick) { LocationFetcher.hasPrecisePermission(context) }
+    // Le Bluetooth de la voiture : s'il répond (voiture déverrouillée, contact mis), elle est tout près.
+    val carNear by CarLink.near.collectAsState()
+    LaunchedEffect(resumeTick) { CarLink.check(context, AppSettings(context).carAddress) {} }
+    val outdated = remember(resumeTick, spot.savedAt, carNear) { BluetoothLog.missedCut(context, spot.savedAt) }
     // « resumeTick » : l'autorisation a pu être accordée dans les paramètres entre-temps.
     val hasPermission = remember(permissionTick, resumeTick) { LocationFetcher.hasForegroundPermission(context) }
     val locationGate = rememberPermissionGate(
@@ -139,6 +151,7 @@ fun GuideScreen(
     val fusion = remember { PositionFusion(settings.strideMeters) }
     var estimate by remember { mutableStateOf<PositionFusion.Estimate?>(null) }
     var heading by remember { mutableStateOf<Float?>(null) }
+    fusion.stepsTracked = stepsGranted && stepsAvailable && heading != null
     /** Faux quand la boussole est perturbée (béton, métal) : on le dit et on ne promet plus rien. */
     var compassReliable by remember { mutableStateOf(true) }
     /** Niveaux à monter (positif) ou à descendre (négatif), d'après le baromètre. */
@@ -153,7 +166,7 @@ fun GuideScreen(
             }
             Guidance.liveLocation(context).collect { location ->
                 val strideBefore = fusion.stride
-                if (fusion.onFix(Guidance.toFusionFix(location))) estimate = fusion.current
+                if (fusion.onFix(Guidance.toFusionFix(location), SystemClock.elapsedRealtime())) estimate = fusion.current
                 // La longueur du pas a été mesurée dehors : on la garde pour les prochaines fois.
                 if (fusion.stride != strideBefore) settings.strideMeters = fusion.stride
             }
@@ -202,8 +215,11 @@ fun GuideScreen(
         val lng = spot.longitude
         if (lat != null && lng != null) Location("spot").apply { latitude = lat; longitude = lng } else null
     }
-    // Trop vague (plus de 60 m) : on n'annonce ni distance ni direction, les repères guident.
-    val position = estimate?.takeIf { it.usable }?.let { e ->
+    // Trop vague pour la distance qui reste : ni distance ni direction, les repères guident.
+    val position = estimate?.takeIf { e ->
+        val left = target?.let { PositionFusion.distance(e.latitude, e.longitude, it.latitude, it.longitude) } ?: 0f
+        PositionFusion.canGuide(e.accuracy, left)
+    }?.let { e ->
         Location("fusion").apply {
             latitude = e.latitude
             longitude = e.longitude
@@ -374,6 +390,24 @@ fun GuideScreen(
             )
         }
 
+        if (carNear && !arrived) {
+            Spacer(Modifier.height(8.dp))
+            Pill(
+                text = stringResource(R.string.guide_car_near),
+                background = Smc.SuccessSoft,
+                color = Smc.OnSuccessSoft,
+                dot = Smc.Success,
+            )
+        } else if (outdated && !arrived) {
+            Spacer(Modifier.height(8.dp))
+            Pill(
+                text = stringResource(R.string.guide_spot_outdated),
+                background = Smc.WarnSoft,
+                color = Smc.OnWarnSoft,
+                dot = Smc.Warn,
+            )
+        }
+
         if (levels != 0) {
             Spacer(Modifier.height(14.dp))
             FloorCard(levels = levels, carLevel = spot.level)
@@ -429,11 +463,31 @@ fun GuideScreen(
             )
         }
         Text(
-            text = guideStatus(spot, hasPermission, position, bearing, arrived, compass != null),
+            text = guideStatus(spot, hasPermission, locationOn, precise, position, bearing, arrived, compass != null),
             color = Smc.Muted,
             fontSize = 16.sp,
             textAlign = TextAlign.Center,
         )
+
+        if (spot.hasCoordinates && !locationOn) {
+            Spacer(Modifier.height(14.dp))
+            GhostButton(
+                text = stringResource(R.string.check_gps_off_action),
+                onClick = { Actions.openLocationSettings(context) },
+                textColor = Smc.Blue,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        if (spot.hasCoordinates && hasPermission && !precise) {
+            Spacer(Modifier.height(14.dp))
+            GhostButton(
+                text = stringResource(R.string.guide_allow_precise),
+                onClick = locationGate.request,
+                textColor = Smc.Blue,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         if (spot.hasCoordinates && !hasPermission) {
             Spacer(Modifier.height(14.dp))
@@ -792,6 +846,8 @@ private fun guideSteps(spot: ParkingSpot): List<String> = buildList {
 private fun guideStatus(
     spot: ParkingSpot,
     hasPermission: Boolean,
+    locationOn: Boolean,
+    precise: Boolean,
     position: Location?,
     bearing: Float?,
     arrived: Boolean,
@@ -799,7 +855,9 @@ private fun guideStatus(
 ): String = when {
     !spot.hasCoordinates -> stringResource(R.string.guide_follow_landmarks)
     !hasPermission -> stringResource(R.string.guide_need_location)
-    position == null || bearing == null -> stringResource(R.string.guide_follow_landmarks)
+    !locationOn -> stringResource(R.string.guide_location_off)
+    !precise -> stringResource(R.string.guide_not_precise)
+    position == null || bearing == null -> stringResource(R.string.guide_searching)
     arrived -> stringResource(R.string.guide_look_around)
     hasCompass -> stringResource(R.string.guide_follow_steps)
     else -> stringResource(R.string.guide_direction_no_compass, stringResource(DIRECTIONS[Guidance.octant(bearing)]))

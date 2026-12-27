@@ -310,7 +310,7 @@
     <string name="notification_ask_new">مكان جديد</string>
     <string name="notification_ask_keep">الاحتفاظ بالمكان المحفوظ</string>
     <string name="guide_compass_calibrate">البوصلة مضطربة: حرّك هاتفك على شكل رقم 8</string>
-    <string name="guide_entrance_only">الموقع المحفوظ: مدخل الموقف. بعد ذلك اتبع الطابق.</string>
+    <string name="guide_entrance_only">موقع تقريبي (غالباً مدخل الموقف). بعد ذلك اتبع الطابق.</string>
     <string name="notification_test_title">اختبار البلوتوث</string>
     <string name="notification_test_disconnected">انفصل %1$s. %2$s</string>
     <string name="notification_test_connected">اتصل %1$s. %2$s</string>
@@ -338,4 +338,13 @@
     <string name="bt_log_position_entrance">الموقع: آخر موقع معروف (غالباً مدخل الموقف).</string>
     <string name="bt_log_position_off">الموقع: لا شيء، كان الموقع متوقفاً. بدونه لا توجد خريطة عند العودة.</string>
     <string name="bt_log_position_none">الموقع: لا شيء، لا توجد إشارة GPS هنا.</string>
+    <string name="guide_searching">جارٍ البحث عن موقعك. إن لم يظهر شيء، اخرج إلى مكان مفتوح للحظة.</string>
+    <string name="guide_location_off">الموقع متوقف في هاتفك: بدونه لا مسافة ولا سهم.</string>
+    <string name="guide_not_precise">الموقع التقريبي فقط مسموح به. اسمح بالموقع الدقيق ليتم إرشادك.</string>
+    <string name="guide_allow_precise">السماح بالموقع الدقيق</string>
+    <string name="guide_car_near">تم التقاط بلوتوث السيارة: إنها قريبة جداً</string>
+    <string name="guide_spot_outdated">استُخدمت السيارة بعد ذلك: قد يكون هذا المكان هو القديم.</string>
+    <string name="notification_locating">جارٍ تسجيل مكان السيارة…</string>
+    <string name="bt_log_position_no_background">الموقع: لا شيء، لم يتم اختيار «السماح طوال الوقت».</string>
+    <string name="bt_log_check_connected">التحقق عند %1$s: كانت السيارة لا تزال متصلة، تم التجاهل.</string>
 </resources>

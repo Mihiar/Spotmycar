@@ -11,6 +11,10 @@
     <!-- Position en arrière-plan : uniquement pour l'enregistrement automatique (option). -->
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
+    <!-- Quelques secondes de GPS juste après la coupure Bluetooth, app fermée. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+
     <!-- Bluetooth : pour savoir quand le téléphone quitte la voiture. -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"
@@ -83,6 +87,12 @@
                 <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
             </intent-filter>
         </receiver>
+
+        <!-- Trente secondes de GPS à la coupure (appelé par l'app seulement). -->
+        <service
+            android:name=".bluetooth.ParkingFixService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
 
         <!-- Vérification de la coupure Bluetooth et réponse à « Nouvelle place ? » (appelé par l'app seulement). -->
         <receiver
