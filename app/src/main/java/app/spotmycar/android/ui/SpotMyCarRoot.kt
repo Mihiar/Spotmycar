@@ -6,7 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
@@ -202,16 +204,27 @@ fun SpotMyCarRoot(
         if (DeviceCheck.canLocate(context)) startLocating(newSpot.savedAt)
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            // L'écran « Trouvée ! » est bleu jusque sous les barres du système.
-            .background(if (screen == Screen.ARRIVED) ArrivedBlue else Smc.Background),
-    ) {
+    val backdrop = backdropOf(screen)
+    val showTabs = screen in TAB_SCREENS
+    SystemBarIcons(
+        darkStatusBar = backdrop.dark || photoOpen,
+        darkNavigationBar = (backdrop.dark || showTabs || photoOpen) && !shareOpen,
+    )
+
+    Box(modifier = Modifier.fillMaxSize().background(Smc.Night)) {
+        // Le fond, jusque sous les barres du système.
+        Crossfade(targetState = backdrop, label = "backdrop") { BackdropLayer(it) }
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing),
+                .windowInsetsPadding(
+                    // La barre d'onglets s'étend elle-même sous la barre de navigation.
+                    if (showTabs) {
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+                    } else {
+                        WindowInsets.safeDrawing
+                    },
+                ),
         ) {
             Box(modifier = Modifier.weight(1f)) {
                 Crossfade(targetState = screen, label = "screen") { current ->
@@ -353,7 +366,7 @@ fun SpotMyCarRoot(
                     }
                 }
             }
-            if (screen in TAB_SCREENS) {
+            if (showTabs) {
                 BottomTabs(
                     current = screen,
                     onSelect = { target ->

@@ -187,7 +187,7 @@
     <string name="tab_history">History</string>
     <string name="tab_alerts">Alerts</string>
     <string name="about_replay_intro">See the introduction again</string>
-    <string name="splash_tagline">Find your car\nwherever you are.</string>
+    <string name="splash_tagline">Find Your Way Back.</string>
     <string name="home_question">What would you like to do?</string>
     <string name="home_park_sub">I save my car</string>
     <string name="home_find_sub">I find my car</string>
@@ -278,7 +278,7 @@
     <string name="victory_record">🏆 New personal record!</string>
     <string name="victory_faster_than">⚡ Faster than %1$d%% of your searches</string>
     <string name="victory_first">🎉 Your first car found!</string>
-    <string name="splash_tagline_short">Find your car wherever you are.</string>
+    <string name="splash_tagline_short">Find Your Way Back.</string>
 
     <!-- Radar de guidage (bips et vibrations) -->
     <string name="radar_mute">Mute radar beeps</string>

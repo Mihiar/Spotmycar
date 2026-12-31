@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import app.spotmycar.android.BuildConfig
 import app.spotmycar.android.R
+import app.spotmycar.android.ui.theme.Smc
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
@@ -110,7 +111,7 @@ fun RouteMap(
         // Mention obligatoire des données OpenStreetMap.
         Text(
             text = "© OpenStreetMap",
-            color = Color(0xFF46536A),
+            color = Smc.Muted,
             fontSize = 10.sp,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -185,7 +186,9 @@ private class RouteOverlay(context: Context) : Overlay() {
     var reliable: Boolean = true
 
     private val density = context.resources.displayMetrics.density
-    private val blue = 0xFF1F6BFF.toInt()
+    /** Bleu signal pour vous, cuivre pour le chemin et la voiture. */
+    private val blue = 0xFF126A9C.toInt()
+    private val copper = 0xFF9C5016.toInt()
     private val carIcon = ContextCompat.getDrawable(context, R.drawable.ic_car)?.mutate()?.apply { setTint(0xFFFFFFFF.toInt()) }
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -200,7 +203,7 @@ private class RouteOverlay(context: Context) : Overlay() {
         val projection = mapView.projection
 
         // 1. Le chemin déjà fait : de petits points discrets.
-        fill.color = 0x668A9BC4
+        fill.color = 0x66465672
         trail.forEach { point ->
             projection.toPixels(point, a)
             canvas.drawCircle(a.x.toFloat(), a.y.toFloat(), 2.5f * density, fill)
@@ -213,7 +216,7 @@ private class RouteOverlay(context: Context) : Overlay() {
         val bx = b.x.toFloat()
         val by = b.y.toFloat()
 
-        // 2. Les pas, de toi jusqu'à la voiture : bleu franc près de toi, plus clair vers la voiture.
+        // 2. Les pas, de toi jusqu'à la voiture : cuivre franc près de toi, plus clair vers la voiture.
         val dx = bx - ax
         val dy = by - ay
         val length = hypot(dx, dy)
@@ -231,7 +234,7 @@ private class RouteOverlay(context: Context) : Overlay() {
                 val x = ax + dx * t - uy * side * 4f * density
                 val y = ay + dy * t + ux * side * 4f * density
                 val alpha = ((1f - 0.55f * t) * (if (reliable) 1f else 0.6f) * 255).toInt()
-                fill.color = (alpha shl 24) or (blue and 0x00FFFFFF)
+                fill.color = (alpha shl 24) or (copper and 0x00FFFFFF)
                 drawFoot(canvas, x, y, angle + side * 8f)
             }
         }
@@ -241,11 +244,11 @@ private class RouteOverlay(context: Context) : Overlay() {
         projection.toPixels(me.destinationPoint(accuracyMeters.toDouble(), 0.0), edge)
         val radius = hypot((edge.x - a.x).toFloat(), (edge.y - a.y).toFloat())
         if (radius > 10f * density) {
-            fill.color = 0x221F6BFF
+            fill.color = 0x22126A9C
             canvas.drawCircle(ax, ay, radius, fill)
         }
         headingNorth?.let { heading ->
-            fill.color = 0x551F6BFF
+            fill.color = 0x55126A9C
             val r = 34f * density
             // Carte orientée nord en haut : 0° (nord) = -90° pour Android.
             canvas.drawArc(RectF(ax - r, ay - r, ax + r, ay + r), heading - 90f - 25f, 50f, true, fill)
@@ -255,9 +258,9 @@ private class RouteOverlay(context: Context) : Overlay() {
         fill.color = blue
         canvas.drawCircle(ax, ay, 6.5f * density, fill)
 
-        // 4. La voiture : un rond bleu avec une voiture blanche.
+        // 4. La voiture : un rond cuivre avec une voiture blanche.
         val carRadius = 17f * density
-        fill.color = blue
+        fill.color = copper
         canvas.drawCircle(bx, by, carRadius, fill)
         stroke.color = 0xFFFFFFFF.toInt()
         stroke.strokeWidth = 3f * density

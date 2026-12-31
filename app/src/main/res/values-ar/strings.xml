@@ -186,7 +186,7 @@
     <string name="tab_history">السجل</string>
     <string name="tab_alerts">التنبيهات</string>
     <string name="about_replay_intro">عرض المقدمة مجدداً</string>
-    <string name="splash_tagline">اعثر على سيارتك\nأينما كنت.</string>
+    <string name="splash_tagline">Find Your Way Back.</string>
     <string name="home_question">ماذا تريد أن تفعل؟</string>
     <string name="home_park_sub">أسجّل سيارتي</string>
     <string name="home_find_sub">أعثر على سيارتي</string>
@@ -276,7 +276,7 @@
     <string name="victory_record">🏆 رقم قياسي شخصي جديد!</string>
     <string name="victory_faster_than">⚡ أسرع من %1$d%% من عمليات بحثك</string>
     <string name="victory_first">🎉 أول سيارة تعثر عليها!</string>
-    <string name="splash_tagline_short">اعثر على سيارتك أينما كنت.</string>
+    <string name="splash_tagline_short">Find Your Way Back.</string>
 
     <!-- Radar de guidage (bips et vibrations) -->
     <string name="radar_mute">كتم صفير الرادار</string>

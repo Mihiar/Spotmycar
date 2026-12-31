@@ -97,9 +97,9 @@ object VictoryCard {
         val semi = font(context, R.font.plus_jakarta_sans_semi_bold, Typeface.DEFAULT_BOLD)
         val regular = font(context, R.font.plus_jakarta_sans_regular, Typeface.DEFAULT)
 
-        // Fond : dégradé bleu de l'app.
+        // Fond : dégradé bleu nuit de l'app.
         val bg = Paint().apply {
-            shader = LinearGradient(0f, 0f, W.toFloat(), H.toFloat(), 0xFF4A8BFF.toInt(), 0xFF1D4ED8.toInt(), Shader.TileMode.CLAMP)
+            shader = LinearGradient(0f, 0f, W.toFloat(), H.toFloat(), 0xFF1B3D68.toInt(), 0xFF0A1D36.toInt(), Shader.TileMode.CLAMP)
         }
         canvas.drawRect(0f, 0f, W.toFloat(), H.toFloat(), bg)
 
@@ -111,16 +111,16 @@ object VictoryCard {
         for (dx in listOf(-0.229f, 0.229f)) {
             val gx = cx + dx * carSize
             val gy = carTop + carSize * (14.5f / 24f)
-            glow.shader = RadialGradient(gx, gy, 150f, 0xCCFFF4C2.toInt(), 0x00FFF4C2, Shader.TileMode.CLAMP)
+            glow.shader = RadialGradient(gx, gy, 150f, 0x99E9B96E.toInt(), 0x00E9B96E, Shader.TileMode.CLAMP)
             canvas.drawCircle(gx, gy, 150f, glow)
         }
         ContextCompat.getDrawable(context, R.drawable.ic_car)?.mutate()?.let { car ->
-            car.setTint(0xFFFFFFFF.toInt())
+            car.setTint(0xFFF7F2E8.toInt())
             car.setBounds((cx - carSize / 2).toInt(), carTop.toInt(), (cx + carSize / 2).toInt(), (carTop + carSize).toInt())
             car.draw(canvas)
         }
 
-        val center = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; color = 0xFFFFFFFF.toInt() }
+        val center = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; color = 0xFFF7F2E8.toInt() }
 
         center.typeface = bold
         center.textSize = 112f
@@ -128,12 +128,12 @@ object VictoryCard {
 
         center.typeface = regular
         center.textSize = 44f
-        center.color = 0xD9FFFFFF.toInt()
+        center.color = 0xD9F7F2E8.toInt()
         canvas.drawText(headline(context, result), cx, 690f, center)
 
         // Le bloc des chiffres.
         val box = RectF(80f, 760f, W - 80f, 1080f)
-        canvas.drawRoundRect(box, 48f, 48f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x26FFFFFF })
+        canvas.drawRoundRect(box, 48f, 48f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x1FF7F2E8 })
 
         val stats = buildList {
             result.searchMillis?.let { add(shortDuration(context, it) to context.getString(R.string.victory_stat_search)) }
@@ -143,29 +143,34 @@ object VictoryCard {
         val col = box.width() / stats.size
         stats.forEachIndexed { i, (value, label) ->
             val x = box.left + col * i + col / 2
-            center.color = 0xFFFFFFFF.toInt()
+            center.color = 0xFFF7F2E8.toInt()
             center.typeface = bold
             center.textSize = fitSize(center, value, col - 30f, if (stats.size == 3) 64f else 76f)
             canvas.drawText(value, x, box.top + 140f, center)
             center.typeface = regular
             center.textSize = 34f
-            center.color = 0xCCFFFFFF.toInt()
+            center.color = 0xCCF7F2E8.toInt()
             canvas.drawText(label, x, box.top + 200f, center)
         }
         brag(context, result)?.let { line ->
             center.typeface = semi
-            center.color = 0xFFFFF4C2.toInt()
+            center.color = 0xFFE9B96E.toInt()
             center.textSize = fitSize(center, line, box.width() - 60f, 42f)
             canvas.drawText(line, cx, box.bottom - 45f, center)
         }
 
         // Signature.
         center.typeface = bold
-        center.color = 0xFFFFFFFF.toInt()
+        center.color = 0xFFF7F2E8.toInt()
         center.textSize = 56f
-        canvas.drawText("SpotMyCar", cx, 1200f, center)
+        // « SpotMy » en ivoire, « Car » en cuivre, l'ensemble centré.
+        val start = cx - center.measureText("SpotMyCar") / 2f
+        val signature = Paint(center).apply { textAlign = Paint.Align.LEFT }
+        canvas.drawText("SpotMy", start, 1200f, signature)
+        signature.color = 0xFFD98236.toInt()
+        canvas.drawText("Car", start + center.measureText("SpotMy"), 1200f, signature)
         center.typeface = regular
-        center.color = 0xCCFFFFFF.toInt()
+        center.color = 0xCCF7F2E8.toInt()
         center.textSize = 34f
         canvas.drawText(context.getString(R.string.splash_tagline_short), cx, 1255f, center)
 

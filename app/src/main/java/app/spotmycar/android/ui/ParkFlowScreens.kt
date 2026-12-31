@@ -7,11 +7,6 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -31,14 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,14 +40,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -78,6 +62,8 @@ import app.spotmycar.android.ui.theme.Smc
 import app.spotmycar.android.util.SpotText
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.animation.core.Animatable
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import app.spotmycar.android.location.DeviceCheck
@@ -97,50 +83,32 @@ import kotlin.math.roundToInt
  * la fiabilité est trop basse, et ne demande qu'un seul geste.
  */
 
-/** Écran de lancement : la spirale tourne, le nom, la phrase d'accroche. */
+/** Écran de lancement : la voiture seule, le nom, le slogan. Une apparition courte, puis plus rien ne bouge. */
 @Composable
 fun SplashScreen() {
-    val transition = rememberInfiniteTransition(label = "splash")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 10_800, easing = LinearEasing), RepeatMode.Restart),
-        label = "splash-spin",
-    )
+    val shown = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { shown.animateTo(1f, tween(durationMillis = 450)) }
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFEAF1FF), Color(0xFFCFE0FF)))),
+            .graphicsLayer { alpha = shown.value },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Spiral(
-            color = Smc.Blue,
-            strokeFraction = 0.055f,
-            modifier = Modifier
-                .size(120.dp)
-                .rotate(angle),
-        )
-        Spacer(Modifier.height(22.dp))
-        Wordmark(size = 30.sp)
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = stringResource(R.string.splash_tagline),
-            color = Smc.Dim,
-            fontFamily = Jakarta,
-            fontSize = 15.sp,
-            lineHeight = 22.sp,
-            textAlign = TextAlign.Center,
-        )
+        BrandMark(width = 148.dp)
+        Spacer(Modifier.height(18.dp))
+        Wordmark(size = 34.sp, onNight = true)
+        Spacer(Modifier.height(6.dp))
+        Slogan()
     }
 }
 
-/** Les ondes autour de la voiture, avec le titre et le sous-titre au-dessus. */
+/** La voiture et ses ondes, avec le titre et le sous-titre au-dessus (sur fond bleu nuit). */
 @Composable
-fun RingsHeader(title: String, subtitle: String, color: Color, inward: Boolean) {
+fun RingsHeader(title: String, subtitle: String, animate: Boolean) {
     Text(
         text = title,
-        color = Smc.Text,
+        color = Smc.OnNight,
         fontFamily = Jakarta,
         fontWeight = FontWeight.Bold,
         fontSize = 21.sp,
@@ -151,57 +119,21 @@ fun RingsHeader(title: String, subtitle: String, color: Color, inward: Boolean) 
     Spacer(Modifier.height(6.dp))
     Text(
         text = subtitle,
-        color = Smc.Dim,
+        color = Smc.OnNightSoft,
         fontSize = 14.sp,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
     Spacer(Modifier.height(10.dp))
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        PinRings(inward = inward, color = color, modifier = Modifier.size(220.dp)) {
-            CoreSpiral(color = color, converge = inward)
+        PinRings(inward = false, color = Smc.Gold, animate = animate, modifier = Modifier.size(200.dp)) {
+            Icon(
+                painter = painterResource(R.drawable.ic_car),
+                contentDescription = null,
+                tint = Smc.OnNight,
+                modifier = Modifier.size(52.dp),
+            )
         }
-    }
-}
-
-/**
- * La spirale au centre (prototype v2) : légère, 1,8 tour. À la détection elle tourne ;
- * à la recherche elle tourne à l'envers et se resserre vers la voiture.
- */
-@Composable
-private fun CoreSpiral(color: Color, converge: Boolean) {
-    val transition = rememberInfiniteTransition(label = "core")
-    val spin by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 10_800, easing = LinearEasing), RepeatMode.Restart),
-        label = "core-spin",
-    )
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 2_200, easing = LinearEasing), RepeatMode.Restart),
-        label = "core-phase",
-    )
-    Box(modifier = Modifier.size(132.dp), contentAlignment = Alignment.Center) {
-        Spiral(
-            color = color,
-            modifier = Modifier
-                .fillMaxSize()
-                .rotate(if (converge) -spin else spin)
-                .scale(if (converge) 1f - 0.55f * phase else 1f)
-                .alpha(if (converge) 0.25f + 0.55f * (1f - phase) else 0.55f),
-            strokeFraction = 0.02f,
-            turns = 1.8f,
-            innerRadius = 6f,
-            outerRadius = 44f,
-        )
-        Icon(
-            painter = painterResource(R.drawable.ic_car),
-            contentDescription = null,
-            tint = color,
-            modifier = Modifier.size(40.dp),
-        )
     }
 }
 
@@ -349,8 +281,7 @@ fun DetectScreen(
         RingsHeader(
             title = stringResource(R.string.detect_title),
             subtitle = stringResource(R.string.detect_sub),
-            color = Smc.Blue,
-            inward = false,
+            animate = !done,
         )
         Spacer(Modifier.height(10.dp))
 
@@ -386,7 +317,7 @@ fun DetectScreen(
                                 else -> R.string.check_gps_off_action
                             },
                         ),
-                        icon = rememberVectorPainter(Icons.Filled.LocationOn),
+                        icon = painterResource(R.drawable.ic_pin),
                         onClick = { if (!hasPermission) permissionGate.request() else askLocationOn() },
                     )
                     TextButton(onClick = { skippedGps = true }) {
@@ -400,7 +331,7 @@ fun DetectScreen(
         SmcCard(modifier = Modifier.fillMaxWidth(), padding = 0.dp) {
             Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
                 SignalRow(
-                    icon = rememberVectorPainter(Icons.Filled.LocationOn),
+                    icon = painterResource(R.drawable.ic_pin),
                     label = stringResource(R.string.signal_gps),
                     detail = gpsDetail,
                     state = gpsState,
@@ -469,22 +400,22 @@ fun LocatedScreen(spot: ParkingSpot, onConfirm: () -> Unit, onCorrect: () -> Uni
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         PopBadge(
-            icon = rememberVectorPainter(Icons.Filled.Place),
+            icon = painterResource(R.drawable.ic_pin),
             size = 72.dp,
             brush = SolidColor(Smc.BlueSoft),
             tint = Smc.Blue,
         )
         Spacer(Modifier.height(18.dp))
         PopBadge(
-            icon = rememberVectorPainter(Icons.Filled.Check),
+            icon = painterResource(R.drawable.ic_check),
             size = 34.dp,
-            brush = SolidColor(Smc.Blue),
-            tint = Color.White,
+            brush = SolidColor(Smc.Success),
+            tint = Smc.Ivory,
         )
         Spacer(Modifier.height(10.dp))
         Text(
             text = stringResource(R.string.located_title),
-            color = Smc.Text,
+            color = Smc.OnNight,
             fontFamily = Jakarta,
             fontWeight = FontWeight.Bold,
             fontSize = 20.sp,
@@ -504,7 +435,7 @@ fun LocatedScreen(spot: ParkingSpot, onConfirm: () -> Unit, onCorrect: () -> Uni
                     chips.forEach { chip ->
                         Text(
                             text = chip,
-                            color = Color(0xFF1D4ED8),
+                            color = Smc.BlueDark,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
@@ -522,7 +453,7 @@ fun LocatedScreen(spot: ParkingSpot, onConfirm: () -> Unit, onCorrect: () -> Uni
         TextButton(onClick = onCorrect, modifier = Modifier.padding(top = 4.dp)) {
             Text(
                 text = stringResource(R.string.located_fix),
-                color = Smc.Blue,
+                color = Smc.Gold,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -542,7 +473,7 @@ fun FallbackScreen(onConfirmLevel: () -> Unit, onTakePhoto: () -> Unit, onSkip: 
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         PopBadge(
-            icon = rememberVectorPainter(Icons.Filled.Search),
+            icon = painterResource(R.drawable.ic_search),
             size = 72.dp,
             brush = SolidColor(Smc.WarnSoft),
             tint = Smc.Warn,
@@ -550,7 +481,7 @@ fun FallbackScreen(onConfirmLevel: () -> Unit, onTakePhoto: () -> Unit, onSkip: 
         Spacer(Modifier.height(18.dp))
         Text(
             text = stringResource(R.string.fallback_title),
-            color = Smc.Text,
+            color = Smc.OnNight,
             fontFamily = Jakarta,
             fontWeight = FontWeight.Bold,
             fontSize = 21.sp,
@@ -559,7 +490,7 @@ fun FallbackScreen(onConfirmLevel: () -> Unit, onTakePhoto: () -> Unit, onSkip: 
         Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.fallback_body),
-            color = Smc.Muted,
+            color = Smc.OnNightSoft,
             fontSize = 14.sp,
             lineHeight = 21.sp,
             textAlign = TextAlign.Center,
@@ -584,7 +515,7 @@ fun FallbackScreen(onConfirmLevel: () -> Unit, onTakePhoto: () -> Unit, onSkip: 
 
         Spacer(Modifier.height(14.dp))
         TextButton(onClick = onSkip) {
-            Text(text = stringResource(R.string.fallback_skip), color = Smc.Dim, fontSize = 14.sp)
+            Text(text = stringResource(R.string.fallback_skip), color = Smc.OnNightSoft, fontSize = 14.sp)
         }
     }
 }
@@ -611,7 +542,7 @@ private fun HelpOption(icon: Painter, label: String, detail: String, recommended
         }
         if (recommended) {
             Spacer(Modifier.width(8.dp))
-            Pill(text = stringResource(R.string.fallback_quick), background = Smc.Blue, color = Color.White)
+            Pill(text = stringResource(R.string.fallback_quick), background = Smc.Blue, color = Smc.Ivory)
         }
     }
 }
@@ -638,16 +569,15 @@ fun SavedScreen(spot: ParkingSpot, onDone: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         PopBadge(
-            icon = rememberVectorPainter(Icons.Filled.Check),
+            icon = painterResource(R.drawable.ic_check),
             size = 84.dp,
-            brush = Smc.BlueGradient,
-            tint = Color.White,
-            glow = Smc.Blue,
+            brush = SolidColor(Smc.Success),
+            tint = Smc.Ivory,
         )
         Spacer(Modifier.height(22.dp))
         Text(
             text = stringResource(R.string.saved_title),
-            color = Smc.Text,
+            color = Smc.OnNight,
             fontFamily = Jakarta,
             fontWeight = FontWeight.Bold,
             fontSize = 21.sp,
@@ -672,7 +602,7 @@ fun SavedScreen(spot: ParkingSpot, onDone: () -> Unit) {
                 }
                 if (spot.zone.isNotBlank()) {
                     SummaryRow(
-                        icon = rememberVectorPainter(Icons.Filled.LocationOn),
+                        icon = painterResource(R.drawable.ic_pin),
                         text = stringResource(R.string.garage_zone, spot.zone),
                     )
                 }
@@ -690,7 +620,7 @@ fun SavedScreen(spot: ParkingSpot, onDone: () -> Unit) {
         Spacer(Modifier.height(14.dp))
         Text(
             text = stringResource(R.string.saved_sources, sources.joinToString(" · ")),
-            color = Smc.Dim,
+            color = Smc.OnNightSoft,
             fontSize = 12.sp,
             textAlign = TextAlign.Center,
         )

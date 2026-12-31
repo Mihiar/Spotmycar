@@ -18,10 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +34,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -196,13 +193,13 @@ fun SignalRow(icon: Painter, label: String, detail: String, state: SignalState) 
             contentAlignment = Alignment.Center,
         ) {
             when (state) {
-                SignalState.OK -> Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
-                SignalState.WARN -> Icon(Icons.Filled.Warning, contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))
-                SignalState.PENDING -> Icon(Icons.Filled.MoreVert, contentDescription = null, tint = Smc.Faint, modifier = Modifier.size(14.dp))
+                SignalState.OK -> Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = Smc.Ivory, modifier = Modifier.size(15.dp))
+                SignalState.WARN -> Icon(painterResource(R.drawable.ic_alert), contentDescription = null, tint = Smc.Ivory, modifier = Modifier.size(13.dp))
+                SignalState.PENDING -> Icon(painterResource(R.drawable.ic_more), contentDescription = null, tint = Smc.Faint, modifier = Modifier.size(14.dp))
                 SignalState.NA -> Box(
                     modifier = Modifier
                         .size(width = 9.dp, height = 2.dp)
-                        .background(Color.White),
+                        .background(Smc.Ivory),
                 )
             }
         }

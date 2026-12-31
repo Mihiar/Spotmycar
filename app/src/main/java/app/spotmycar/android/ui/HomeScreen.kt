@@ -11,25 +11,20 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,14 +40,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.spotmycar.android.R
@@ -73,20 +66,13 @@ import kotlin.math.roundToInt
 /** En dessous de cette marge d'erreur, on considère la position comme précise. */
 private const val PRECISE_ACCURACY_METERS = 60f
 
-/** Les deux grands titres de l'accueil : ce sont des noms de marque, non traduits. */
-private const val PARK_TITLE = "PARK\nMY CAR"
-private const val FIND_TITLE = "FIND\nMY CAR"
-
-/** Les petits libellés des barres (même noms de marque, sur une ligne). */
-private const val PARK_LABEL = "PARK MY CAR"
-private const val FIND_LABEL = "FIND MY CAR"
-
-/** Taille du grand bouton rond de l'accueil. */
-private val ROUND_BUTTON = 260.dp
+/** Les deux actions de l'accueil : ce sont des noms de marque, non traduits. */
+private const val PARK_TITLE = "Park My Car"
+private const val FIND_TITLE = "Find My Car"
 
 /**
- * Accueil (variante B) : un seul grand rond pour l'action du moment, l'autre en barre dessous.
- * Sans voiture enregistrée, le rond sert à se garer ; avec une voiture, à la retrouver.
+ * Accueil : la voiture, le nom, le slogan, puis deux grandes actions toujours au même endroit.
+ * « Park My Car » en bleu signal, « Find My Car » en cuivre profond.
  */
 @Composable
 fun HomeScreen(
@@ -135,87 +121,47 @@ fun HomeScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp)
-            .padding(top = 8.dp, bottom = 24.dp),
+            .padding(top = 20.dp, bottom = 24.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Wordmark(size = 19.sp)
-        }
-
-        Spacer(Modifier.height(4.dp))
+        BrandMark(width = 92.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Spacer(Modifier.height(6.dp))
+        Wordmark(size = 32.sp, onNight = true, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Spacer(Modifier.height(2.dp))
+        Slogan(modifier = Modifier.align(Alignment.CenterHorizontally))
+        Spacer(Modifier.height(16.dp))
         DetectionChip(
             ready = autoSaveReady,
             onOpenSettings = onOpenSettings,
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(28.dp))
 
-        if (spot == null) {
-            // Pas de voiture : le grand rond sert à se garer ; « Find » attend en dessous.
-            RoundAction(
-                title = PARK_TITLE,
-                subtitle = stringResource(R.string.home_park_action),
-                look = ParkLook,
-                onClick = startPark,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
-            Spacer(Modifier.height(28.dp))
-            Text(
-                text = stringResource(R.string.home_already_parked),
-                color = Smc.Dim,
-                fontFamily = Jakarta,
-                fontWeight = FontWeight.Medium,
-                fontSize = 13.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(8.dp))
-            WideAction(
-                label = FIND_LABEL,
-                title = stringResource(R.string.home_find_action),
-                accent = Smc.Violet,
-                tile = Smc.VioletSoft,
-                iconTint = Color(0xFFA78BFA),
-                onClick = {
-                    if (ParkingCommitReceiver.confirmNow(context) && ParkingStore.current(context) != null) {
-                        // La coupure Bluetooth attendait encore sa vérification : confirmée à l'instant.
-                        onFind()
-                    } else {
-                        Toast.makeText(context, R.string.home_no_car, Toast.LENGTH_SHORT).show()
-                    }
-                },
-            )
-        } else {
-            // Voiture garée : le grand rond sert à la retrouver ; « Park » devient une barre.
-            RoundAction(
-                title = FIND_TITLE,
-                subtitle = stringResource(R.string.home_find_action),
-                look = FindLook,
-                onClick = onFind,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
-            Spacer(Modifier.height(18.dp))
-            val garage = SpotText.garageLine(context, spot).ifBlank { stringResource(R.string.home_saved_title) }
-            Pill(
-                text = garage + " · " + SpotText.ago(context, spot.savedAt, now),
-                background = Smc.SuccessSoft,
-                color = Smc.OnSuccessSoft,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
-            Spacer(Modifier.height(22.dp))
-            WideAction(
-                label = PARK_LABEL,
-                title = stringResource(R.string.home_park_again),
-                accent = Smc.Blue,
-                tile = Smc.BlueSoft,
-                iconTint = Smc.Blue,
-                onClick = { confirmReplace = true },
-            )
-            Spacer(Modifier.height(22.dp))
+        HomeAction(
+            title = PARK_TITLE,
+            subtitle = stringResource(if (spot == null) R.string.home_park_action else R.string.home_park_again),
+            icon = painterResource(R.drawable.ic_car),
+            brush = Smc.BlueGradient,
+            // Une voiture est déjà enregistrée : on demande avant de la remplacer.
+            onClick = { if (spot == null) startPark() else confirmReplace = true },
+        )
+        Spacer(Modifier.height(14.dp))
+        HomeAction(
+            title = FIND_TITLE,
+            subtitle = stringResource(R.string.home_find_action),
+            icon = painterResource(R.drawable.ic_find),
+            brush = Smc.CopperGradient,
+            onClick = {
+                when {
+                    spot != null -> onFind()
+                    // La coupure Bluetooth attendait encore sa vérification : confirmée à l'instant.
+                    ParkingCommitReceiver.confirmNow(context) && ParkingStore.current(context) != null -> onFind()
+                    else -> Toast.makeText(context, R.string.home_no_car, Toast.LENGTH_SHORT).show()
+                }
+            },
+        )
+
+        if (spot != null) {
+            Spacer(Modifier.height(20.dp))
             SpotSummary(
                 spot = spot,
                 locating = locating,
@@ -228,14 +174,14 @@ fun HomeScreen(
         // Sur l'accueil, seulement le dernier stationnement ; tous les autres sont dans l'onglet Historique.
         val last = history.firstOrNull()
         if (spot == null && last != null) {
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(22.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(R.string.home_last_parking),
-                    color = Smc.Text,
+                    color = Smc.OnNight,
                     fontFamily = Jakarta,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
@@ -245,7 +191,7 @@ fun HomeScreen(
                     TextButton(onClick = onOpenHistory) {
                         Text(
                             text = stringResource(R.string.home_see_all),
-                            color = Smc.Blue,
+                            color = Smc.Gold,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -280,20 +226,14 @@ fun HomeScreen(
     }
 }
 
-/** L'habillage du grand rond : dégradé et halo. */
-private class RoundLook(val brush: Brush, val glow: Color)
-
-private val ParkLook = RoundLook(Brush.linearGradient(listOf(Smc.BlueLight, Smc.BlueDark)), Smc.Blue)
-private val FindLook = RoundLook(Brush.linearGradient(listOf(Smc.VioletLight, Color(0xFF8B5CF6))), Smc.Violet)
-
 /** La pastille du haut : détection active, ou un lien vers les Réglages pour l'activer. */
 @Composable
 private fun DetectionChip(ready: Boolean, onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .clip(SmcPillShape)
-            .background(Smc.Surface)
-            .border(1.dp, Smc.Border, SmcPillShape)
+            .background(Smc.NightDeep.copy(alpha = 0.62f))
+            .border(1.dp, Smc.Gold.copy(alpha = 0.35f), SmcPillShape)
             .then(if (ready) Modifier else Modifier.clickable(role = Role.Button, onClick = onOpenSettings))
             .padding(horizontal = 14.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -301,13 +241,13 @@ private fun DetectionChip(ready: Boolean, onOpenSettings: () -> Unit, modifier: 
         Icon(
             painter = painterResource(R.drawable.ic_bolt),
             contentDescription = null,
-            tint = if (ready) Smc.Success else Smc.Blue,
+            tint = Smc.Gold,
             modifier = Modifier.size(16.dp),
         )
         Spacer(Modifier.width(6.dp))
         Text(
             text = stringResource(if (ready) R.string.home_auto_on else R.string.home_auto_off),
-            color = if (ready) Smc.Muted else Smc.Blue,
+            color = if (ready) Smc.OnNight else Smc.Gold,
             fontFamily = Jakarta,
             fontWeight = FontWeight.SemiBold,
             fontSize = 12.sp,
@@ -315,133 +255,49 @@ private fun DetectionChip(ready: Boolean, onOpenSettings: () -> Unit, modifier: 
     }
 }
 
-/** Le grand bouton rond : l'action du moment (« Park my car » ou « Find my car »). */
+/** Une des deux grandes actions : aplat très doux, contour fin, ombre légère, toute la carte se touche. */
 @Composable
-private fun RoundAction(
-    title: String,
-    subtitle: String,
-    look: RoundLook,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .size(ROUND_BUTTON)
-            .shadow(14.dp, CircleShape, clip = false, ambientColor = look.glow, spotColor = look.glow)
-            .clip(CircleShape)
-            .background(look.brush)
-            .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        // La spirale du logo, en filigrane derrière le texte.
-        Spiral(
-            color = Color.White.copy(alpha = 0.2f),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(10.dp),
-            strokeFraction = 0.03f,
-        )
-        Column(
-            modifier = Modifier.padding(horizontal = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_car),
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(44.dp),
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = title,
-                color = Color.White,
-                fontFamily = Jakarta,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 27.sp,
-                lineHeight = 30.sp,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = subtitle,
-                color = Color.White.copy(alpha = 0.92f),
-                fontFamily = Jakarta,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
-}
-
-/** La barre large sous le rond : l'autre action, toujours à portée de pouce. */
-@Composable
-private fun WideAction(
-    label: String,
-    title: String,
-    accent: Color,
-    tile: Color,
-    iconTint: Color,
-    onClick: () -> Unit,
-) {
+private fun HomeAction(title: String, subtitle: String, icon: Painter, brush: Brush, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(76.dp)
-            .softShadow(SmcPillShape)
-            .clip(SmcPillShape)
-            .background(Smc.Surface)
+            .heightIn(min = 108.dp)
+            .shadow(5.dp, SmcBigCardShape, clip = false)
+            .clip(SmcBigCardShape)
+            .background(brush)
+            .border(1.dp, Smc.Ivory.copy(alpha = 0.22f), SmcBigCardShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .size(56.dp)
+                .size(62.dp)
                 .clip(CircleShape)
-                .background(tile),
+                .background(Smc.NightDeep.copy(alpha = 0.22f)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_car),
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(26.dp),
-            )
+            Icon(painter = icon, contentDescription = null, tint = Smc.Ivory, modifier = Modifier.size(36.dp))
         }
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = label,
-                color = accent,
+                text = title,
+                color = Smc.Ivory,
                 fontFamily = Jakarta,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 11.sp,
-                letterSpacing = 1.2.sp,
+                fontSize = 24.sp,
+                lineHeight = 30.sp,
             )
             Text(
-                text = title,
-                color = Smc.Text,
+                text = subtitle,
+                color = Smc.Ivory,
                 fontFamily = Jakarta,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 17.sp,
-                maxLines = 1,
+                fontWeight = FontWeight.Medium,
+                fontSize = 15.sp,
+                lineHeight = 21.sp,
             )
         }
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(tile),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = accent,
-            )
-        }
-        Spacer(Modifier.width(8.dp))
     }
 }
 
@@ -522,7 +378,7 @@ private fun SpotSummary(
                     modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Share,
+                        painter = painterResource(R.drawable.ic_share),
                         contentDescription = stringResource(R.string.share_title),
                         tint = Smc.Muted,
                     )

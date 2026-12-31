@@ -22,9 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
@@ -316,9 +313,9 @@ private fun StepIcon(step: SetupStep) {
         SetupStep.CAR ->
             Icon(painter = painterResource(R.drawable.ic_bluetooth), contentDescription = null, tint = Smc.Blue, modifier = modifier)
         SetupStep.ALWAYS ->
-            Icon(imageVector = Icons.Filled.LocationOn, contentDescription = null, tint = Smc.Blue, modifier = modifier)
+            Icon(painter = painterResource(R.drawable.ic_pin), contentDescription = null, tint = Smc.Blue, modifier = modifier)
         SetupStep.NOTIFICATIONS ->
-            Icon(imageVector = Icons.Filled.Notifications, contentDescription = null, tint = Smc.Blue, modifier = modifier)
+            Icon(painter = painterResource(R.drawable.ic_bell), contentDescription = null, tint = Smc.Blue, modifier = modifier)
     }
 }
 

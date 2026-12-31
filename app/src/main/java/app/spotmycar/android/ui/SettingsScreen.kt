@@ -1,6 +1,5 @@
 package app.spotmycar.android.ui
 
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import android.Manifest
 import android.os.Build
 import android.os.PowerManager
@@ -22,20 +21,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -140,7 +134,7 @@ fun SettingsScreen(resumeTick: Int, onOpenAlerts: () -> Unit, onReplayIntro: () 
                     modifier = Modifier.weight(1f),
                 )
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    painter = painterResource(R.drawable.ic_chevron),
                     contentDescription = null,
                     tint = Smc.Muted,
                 )
@@ -322,7 +316,7 @@ fun SettingsScreen(resumeTick: Int, onOpenAlerts: () -> Unit, onReplayIntro: () 
             if (batteryFree) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Filled.Check,
+                        painter = painterResource(R.drawable.ic_check),
                         contentDescription = null,
                         tint = Smc.Success,
                         modifier = Modifier.size(18.dp),
@@ -585,7 +579,7 @@ private fun StepRow(
         ) {
             if (done) {
                 Icon(
-                    imageVector = Icons.Filled.Check,
+                    painter = painterResource(R.drawable.ic_check),
                     contentDescription = null,
                     tint = Smc.OnBlue,
                     modifier = Modifier.size(18.dp),

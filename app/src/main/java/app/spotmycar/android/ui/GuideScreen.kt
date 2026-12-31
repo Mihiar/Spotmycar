@@ -5,10 +5,6 @@ import android.location.Location
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -27,8 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -291,13 +285,13 @@ fun GuideScreen(
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    painter = painterResource(R.drawable.ic_arrow_back),
                     contentDescription = stringResource(R.string.action_back),
-                    tint = Smc.Text,
+                    tint = Smc.OnNight,
                 )
             }
             Spacer(Modifier.width(4.dp))
-            BarTitle(text = stringResource(R.string.guide_title))
+            BarTitle(text = stringResource(R.string.guide_title), color = Smc.OnNight)
             Spacer(Modifier.weight(1f))
             // Couper / remettre les bips du radar (les vibrations restent).
             IconButton(
@@ -309,7 +303,7 @@ fun GuideScreen(
                 Icon(
                     painter = painterResource(if (radarSound) R.drawable.ic_volume_on else R.drawable.ic_volume_off),
                     contentDescription = stringResource(if (radarSound) R.string.radar_mute else R.string.radar_unmute),
-                    tint = if (radarSound) Smc.Blue else Smc.Dim,
+                    tint = if (radarSound) Smc.Gold else Smc.OnNightSoft,
                 )
             }
         }
@@ -356,9 +350,9 @@ fun GuideScreen(
             Spacer(Modifier.height(8.dp))
             Pill(
                 text = stringResource(R.string.guide_entrance_only),
-                background = Smc.BlueSoft,
+                background = Smc.CopperSoft,
                 color = Smc.Text,
-                dot = Smc.Blue,
+                dot = Smc.Copper,
             )
         }
 
@@ -402,8 +396,8 @@ fun GuideScreen(
         } else if (arrowAngle != null) {
             FootstepTrail(angle = arrow.value, dimmed = !reliable)
         } else {
-            PinRings(inward = true, color = Smc.Violet, modifier = Modifier.size(220.dp)) {
-                CarBeacon(color = Smc.Violet)
+            PinRings(inward = true, color = Smc.Copper, modifier = Modifier.size(200.dp)) {
+                CarBeacon(color = Smc.OnNight)
             }
         }
 
@@ -411,7 +405,7 @@ fun GuideScreen(
             Spacer(Modifier.height(10.dp))
             Text(
                 text = stringResource(R.string.guide_near_title),
-                color = Smc.Text,
+                color = Smc.OnNight,
                 fontFamily = Jakarta,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 34.sp,
@@ -421,7 +415,7 @@ fun GuideScreen(
             Spacer(Modifier.height(4.dp))
             Text(
                 text = formatDistance(distance),
-                color = Smc.Text,
+                color = Smc.OnNight,
                 fontFamily = Jakarta,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 44.sp,
@@ -430,7 +424,7 @@ fun GuideScreen(
         }
         Text(
             text = guideStatus(spot, hasPermission, position, bearing, arrived, compass != null),
-            color = Smc.Muted,
+            color = Smc.OnNightSoft,
             fontSize = 16.sp,
             textAlign = TextAlign.Center,
         )
@@ -440,7 +434,7 @@ fun GuideScreen(
             GhostButton(
                 text = stringResource(R.string.guide_allow_location),
                 onClick = locationGate.request,
-                textColor = Smc.Blue,
+                textColor = Smc.CopperDeep,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -450,7 +444,7 @@ fun GuideScreen(
             GhostButton(
                 text = stringResource(R.string.guide_allow_steps),
                 onClick = stepGate.request,
-                textColor = Smc.Blue,
+                textColor = Smc.CopperDeep,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -475,7 +469,7 @@ fun GuideScreen(
         Spacer(Modifier.height(20.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (arrived) {
-                PrimaryButton(text = stringResource(R.string.guide_found_button), onClick = onArrived)
+                PrimaryButton(text = stringResource(R.string.guide_found_button), onClick = onArrived, find = true)
             } else if (spot.hasCoordinates) {
                 PrimaryButton(
                     text = stringResource(R.string.guide_maps),
@@ -485,6 +479,7 @@ fun GuideScreen(
                         }
                     },
                     icon = painterResource(R.drawable.ic_navigation),
+                    find = true,
                 )
             }
             if (spot.photoPath != null) {
@@ -501,11 +496,11 @@ fun GuideScreen(
                     GhostButton(
                         text = stringResource(R.string.guide_arrived_button),
                         onClick = onArrived,
-                        textColor = Smc.Blue,
+                        textColor = Smc.CopperDeep,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
-                    PrimaryButton(text = stringResource(R.string.guide_arrived_button), onClick = onArrived)
+                    PrimaryButton(text = stringResource(R.string.guide_arrived_button), onClick = onArrived, find = true)
                 }
             }
         }
@@ -513,7 +508,7 @@ fun GuideScreen(
 }
 
 /** Couleur du faisceau du sonar. */
-private val SONAR = Color(0xFF7DD3FC)
+private val SONAR = Smc.Gold
 
 /** Durée d'un tour du faisceau (et donc entre deux « ping »). */
 private const val SONAR_TURN_MS = 2_400
@@ -539,7 +534,7 @@ private fun SonarDisk(onPing: () -> Unit) {
         modifier = Modifier
             .padding(vertical = 6.dp)
             .size(250.dp)
-            .shadow(24.dp, CircleShape, clip = false, ambientColor = Smc.Blue, spotColor = Smc.Blue),
+            .shadow(6.dp, CircleShape, clip = false),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -547,7 +542,7 @@ private fun SonarDisk(onPing: () -> Unit) {
             val c = center
             // Le fond.
             drawCircle(
-                brush = Brush.radialGradient(listOf(Color(0xFF1E40AF), Color(0xFF0B1739)), center = c, radius = r),
+                brush = Brush.radialGradient(listOf(Smc.BlueDark, Smc.NightDeep), center = c, radius = r),
                 radius = r,
             )
             // La grille : trois cercles et une croix, très discrets.
@@ -599,7 +594,7 @@ private fun SonarDisk(onPing: () -> Unit) {
         Icon(
             painter = painterResource(R.drawable.ic_car),
             contentDescription = null,
-            tint = Color.White,
+            tint = Smc.OnNight,
             modifier = Modifier.size(58.dp),
         )
     }
@@ -626,13 +621,6 @@ private fun CarBeacon(color: Color, modifier: Modifier = Modifier, iconRotation:
  */
 @Composable
 private fun FootstepTrail(angle: Float, dimmed: Boolean) {
-    val transition = rememberInfiniteTransition(label = "steps")
-    val wave by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1.35f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 2000, easing = LinearEasing), RepeatMode.Restart),
-        label = "steps-wave",
-    )
     Box(
         modifier = Modifier
             .size(310.dp)
@@ -647,12 +635,11 @@ private fun FootstepTrail(angle: Float, dimmed: Boolean) {
                 val t = i / (count - 1f)
                 val side = if (i % 2 == 0) -1f else 1f
                 val footScale = 1.5f + (0.65f - 1.5f) * t
-                var opacity = if (t <= wave) maxOf(0.2f, 1f - (wave - t) * 1.3f) else 0.12f
+                var opacity = 1f - 0.45f * t
                 if (dimmed) opacity *= if (t > 0.55f) 0.45f else 0.8f
                 val color = when {
-                    t < 0.34f -> Color(0xFF1F5FFF)
-                    t < 0.67f -> Color(0xFF4F7BFF)
-                    else -> Color(0xFF9AA9FF)
+                    t < 0.5f -> Smc.Copper
+                    else -> Smc.Gold
                 }
                 drawFoot(
                     x = size.width / 2f + side * 12.dp.toPx() * footScale,
@@ -664,7 +651,7 @@ private fun FootstepTrail(angle: Float, dimmed: Boolean) {
             }
         }
         // L'icône reste droite, même quand l'ensemble tourne.
-        CarBeacon(color = Smc.Blue, iconRotation = -angle, modifier = Modifier.offset(y = 6.dp))
+        CarBeacon(color = Smc.OnNight, iconRotation = -angle, modifier = Modifier.offset(y = 6.dp))
     }
 }
 
@@ -688,13 +675,6 @@ private fun DrawScope.drawFoot(x: Float, y: Float, footScale: Float, tilt: Float
 @Composable
 private fun FloorCard(levels: Int, carLevel: String) {
     val up = levels > 0
-    val transition = rememberInfiniteTransition(label = "floor")
-    val bob by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = (2.0 * Math.PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(durationMillis = 1760, easing = LinearEasing), RepeatMode.Restart),
-        label = "floor-bob",
-    )
     val carNumber = carLevel.trim().toIntOrNull()
     SmcCard(modifier = Modifier.fillMaxWidth(), padding = 0.dp) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
@@ -703,16 +683,15 @@ private fun FloorCard(levels: Int, carLevel: String) {
                     modifier = Modifier
                         .size(56.dp)
                         .clip(CircleShape)
-                        .background(Smc.BlueSoft),
+                        .background(Smc.CopperSoft),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_arrow_up),
                         contentDescription = null,
-                        tint = Smc.Blue,
+                        tint = Smc.CopperDeep,
                         modifier = Modifier
                             .size(32.dp)
-                            .offset(y = (sin(bob) * 3f).dp)
                             .rotate(if (up) 0f else 180f),
                     )
                 }
@@ -745,7 +724,7 @@ private fun FloorCard(levels: Int, carLevel: String) {
                     color = Smc.Muted,
                 )
                 HorizontalDivider(color = Smc.Border)
-                FloorLine(label = stringResource(R.string.guide_floor_car), value = carNumber.toString(), color = Smc.Blue)
+                FloorLine(label = stringResource(R.string.guide_floor_car), value = carNumber.toString(), color = Smc.CopperDeep)
             }
         }
     }
@@ -774,7 +753,7 @@ private fun FloorLine(label: String, value: String, color: Color) {
 @Composable
 private fun StepLine(text: String, lit: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Dot(color = if (lit) Smc.Blue else Smc.BorderStrong)
+        Dot(color = if (lit) Smc.Copper else Smc.BorderStrong)
         Spacer(Modifier.width(12.dp))
         Text(text = text, color = if (lit) Smc.Text else Smc.Muted, fontSize = 15.sp)
     }

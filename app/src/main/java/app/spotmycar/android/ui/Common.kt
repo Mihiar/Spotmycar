@@ -38,7 +38,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,8 +47,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -60,9 +57,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -71,17 +70,13 @@ import androidx.compose.ui.unit.sp
 import app.spotmycar.android.R
 import app.spotmycar.android.ui.theme.Jakarta
 import app.spotmycar.android.ui.theme.Smc
-import app.spotmycar.android.ui.theme.tracking
 import app.spotmycar.android.util.Photos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 /*
- * Les briques visuelles du style « clair bleu » (prototype v2) : cartes
- * blanches très arrondies, bouton principal en dégradé bleu, Plus Jakarta Sans.
+ * Les briques visuelles de l'identité marocaine : cartes ivoire arrondies,
+ * boutons bleu signal ou cuivre à dégradé très doux, contour fin, ombre légère.
  */
 
 val SmcShape = RoundedCornerShape(16.dp)
@@ -89,9 +84,9 @@ val SmcCardShape = RoundedCornerShape(20.dp)
 val SmcBigCardShape = RoundedCornerShape(24.dp)
 val SmcPillShape = RoundedCornerShape(999.dp)
 
-/** Ombre douce bleutée des cartes blanches. */
+/** Ombre légère des cartes. */
 fun Modifier.softShadow(shape: androidx.compose.ui.graphics.Shape = SmcCardShape, elevation: Dp = 6.dp): Modifier =
-    shadow(elevation, shape, clip = false, ambientColor = Color(0x33142850), spotColor = Color(0x33142850))
+    shadow(elevation, shape, clip = false, ambientColor = Color(0x33102B4E), spotColor = Color(0x33102B4E))
 
 /** Petit titre de section : « Étage », « Places précédentes »… */
 @Composable
@@ -133,11 +128,11 @@ fun CondensedTitle(
 
 /** Titre de barre d'écran : « Retour à la voiture », « Confirmez l'étage »… */
 @Composable
-fun BarTitle(text: String, modifier: Modifier = Modifier) {
+fun BarTitle(text: String, modifier: Modifier = Modifier, color: Color = Smc.Text) {
     Text(
         text = text,
         modifier = modifier,
-        color = Smc.Text,
+        color = color,
         fontFamily = Jakarta,
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
@@ -145,72 +140,65 @@ fun BarTitle(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** Le logo en toutes lettres : SPOT en foncé, MY en bleu, CAR en foncé (jamais inversé en arabe). */
+/** Le logo en toutes lettres : « SpotMy » puis « Car » en cuivre (jamais inversé en arabe). */
 @Composable
-fun Wordmark(size: TextUnit, modifier: Modifier = Modifier) {
+fun Wordmark(size: TextUnit, modifier: Modifier = Modifier, onNight: Boolean = false) {
     Text(
         text = buildAnnotatedString {
-            append("SPOT")
-            withStyle(SpanStyle(color = Smc.Blue)) { append("MY") }
-            append("CAR")
+            append("SpotMy")
+            withStyle(SpanStyle(color = if (onNight) Smc.Copper else Smc.CopperDeep)) { append("Car") }
         },
         modifier = modifier,
-        color = Smc.Text,
+        color = if (onNight) Smc.OnNight else Smc.Text,
         fontFamily = Jakarta,
         fontWeight = FontWeight.ExtraBold,
         fontSize = size,
-        letterSpacing = tracking(0.04f),
         maxLines = 1,
     )
 }
 
-/** La spirale du logo (rampe de parking vue de dessus), dessinée et non en image. */
+/** Le symbole : la voiture seule et ses deux ondes de repérage, sur fond bleu nuit. */
 @Composable
-fun Spiral(
-    color: Color,
-    modifier: Modifier = Modifier,
-    strokeFraction: Float = 0.06f,
-    turns: Float = 3.2f,
-    innerRadius: Float = 4f,
-    outerRadius: Float = 44f,
-) {
-    val path = remember { Path() }
-    Canvas(modifier = modifier) {
-        val unit = size.minDimension / 100f
-        val cx = size.width / 2f
-        val cy = size.height / 2f
-        path.reset()
-        for (i in 0..220) {
-            val f = i / 220f
-            val angle = f * 2f * PI.toFloat() * turns
-            val radius = (innerRadius + f * (outerRadius - innerRadius)) * unit
-            val x = cx + radius * cos(angle)
-            val y = cy + radius * sin(angle)
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        drawPath(
-            path = path,
-            color = color,
-            style = Stroke(width = size.minDimension * strokeFraction, cap = StrokeCap.Round, join = StrokeJoin.Round),
-        )
+fun BrandMark(width: Dp, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.size(width = width, height = width * (68f / 96f))) {
+        Image(painter = painterResource(R.drawable.logo_car), contentDescription = null, modifier = Modifier.fillMaxSize())
+        Image(painter = painterResource(R.drawable.logo_signal), contentDescription = null, modifier = Modifier.fillMaxSize())
     }
 }
 
-/** Le bouton principal en dégradé bleu (un seul par écran). */
+/** Le slogan officiel, le même dans toutes les langues ; toujours secondaire sous le nom. */
+@Composable
+fun Slogan(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.splash_tagline),
+        modifier = modifier,
+        color = Smc.Gold,
+        fontFamily = Jakarta,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        textAlign = TextAlign.Center,
+        // Le slogan est en anglais partout : en arabe, son point reste à la fin.
+        style = TextStyle(textDirection = TextDirection.Ltr),
+    )
+}
+
+/** Le bouton principal (un seul par écran) : bleu signal pour garer, cuivre ([find]) pour retrouver. */
 @Composable
 fun PrimaryButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: Painter? = null,
+    find: Boolean = false,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 54.dp)
-            .shadow(10.dp, SmcShape, clip = false, ambientColor = Smc.Blue, spotColor = Smc.Blue)
+            .shadow(3.dp, SmcShape, clip = false)
             .clip(SmcShape)
-            .background(Smc.BlueGradient)
+            .background(if (find) Smc.CopperGradient else Smc.BlueGradient)
+            .border(1.dp, Smc.Ivory.copy(alpha = 0.16f), SmcShape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.Center,
@@ -466,17 +454,30 @@ fun TopBar(
 }
 
 /**
- * L'animation signature de SpotMyCar (« pin drop ») : des ondes bleues (ou violettes pour « retrouver »).
- * [inward] faux : elles partent du centre (on vient de se garer).
- * [inward] vrai : elles reviennent vers le centre (on cherche la voiture).
+ * Les ondes de repérage autour de la voiture.
+ * [inward] faux : elles partent du centre (on se gare) ; vrai : elles y reviennent (on cherche).
+ * [animate] vrai seulement pendant que le téléphone mesure vraiment quelque chose :
+ * aucune animation décorative ne tourne en boucle.
  */
 @Composable
 fun PinRings(
     inward: Boolean,
     modifier: Modifier = Modifier,
     color: Color = Smc.Blue,
+    animate: Boolean = false,
     center: @Composable () -> Unit = {},
 ) {
+    val progress = if (animate) ringsProgress() else 0.12f
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawRings(progress = progress, inward = inward, color = color)
+        }
+        center()
+    }
+}
+
+@Composable
+private fun ringsProgress(): Float {
     val transition = rememberInfiniteTransition(label = "rings")
     val progress by transition.animateFloat(
         initialValue = 0f,
@@ -484,12 +485,7 @@ fun PinRings(
         animationSpec = infiniteRepeatable(tween(durationMillis = 2600, easing = LinearEasing), RepeatMode.Restart),
         label = "rings-progress",
     )
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            drawRings(progress = progress, inward = inward, color = color)
-        }
-        center()
-    }
+    return progress
 }
 
 private fun DrawScope.drawRings(progress: Float, inward: Boolean, color: Color) {
@@ -503,7 +499,7 @@ private fun DrawScope.drawRings(progress: Float, inward: Boolean, color: Color) 
             color = color.copy(alpha = alpha.coerceIn(0f, 1f)),
             radius = inner + (outer - inner) * p,
             center = Offset(size.width / 2f, size.height / 2f),
-            style = Stroke(width = 3.dp.toPx()),
+            style = Stroke(width = 2.dp.toPx()),
         )
     }
 }
