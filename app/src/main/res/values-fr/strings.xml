@@ -186,7 +186,7 @@
     <string name="tab_history">Historique</string>
     <string name="tab_alerts">Alertes</string>
     <string name="about_replay_intro">Revoir l\'introduction</string>
-    <string name="splash_tagline">Retrouvez votre voiture\noù que vous soyez.</string>
+    <string name="splash_tagline">Find Your Way Back.</string>
     <string name="home_question">Que voulez-vous faire ?</string>
     <string name="home_park_sub">J\'enregistre ma voiture</string>
     <string name="home_find_sub">Je retrouve ma voiture</string>
@@ -276,7 +276,7 @@
     <string name="victory_record">🏆 Nouveau record personnel !</string>
     <string name="victory_faster_than">⚡ Plus rapide que %1$d %% de vos recherches</string>
     <string name="victory_first">🎉 Votre première voiture retrouvée !</string>
-    <string name="splash_tagline_short">Retrouvez votre voiture où que vous soyez.</string>
+    <string name="splash_tagline_short">Find Your Way Back.</string>
 
     <!-- Radar de guidage (bips et vibrations) -->
     <string name="radar_mute">Couper les bips du radar</string>

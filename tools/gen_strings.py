@@ -206,7 +206,7 @@ S = [
  ("tab_alerts", "Alerts", "Alertes", "التنبيهات"),
  ("about_replay_intro", "See the introduction again", "Revoir l'introduction", "عرض المقدمة مجدداً"),
  # ── Direction « clair bleu » (prototype v2) : détection automatique, fiabilité, guidage par pas ──
- ("splash_tagline", "Find your car\nwherever you are.", "Retrouvez votre voiture\noù que vous soyez.", "اعثر على سيارتك\nأينما كنت."),
+ ("splash_tagline", "Find Your Way Back.", "Find Your Way Back.", "Find Your Way Back."),
  ("home_question", "What would you like to do?", "Que voulez-vous faire ?", "ماذا تريد أن تفعل؟"),
  ("home_park_sub", "I save my car", "J'enregistre ma voiture", "أسجّل سيارتي"),
  ("home_find_sub", "I find my car", "Je retrouve ma voiture", "أعثر على سيارتي"),

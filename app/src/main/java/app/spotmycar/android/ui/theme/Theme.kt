@@ -19,46 +19,67 @@ import androidx.compose.ui.unit.sp
 import app.spotmycar.android.R
 
 /*
- * Direction « clair bleu » (SpotMyCar Prototype v2 de Claude Design) :
- * fond bleu très pâle, cartes blanches arrondies, bleu #1F6BFF pour « garer »,
- * violet #8B6CF6 pour « retrouver », vert pour la fiabilité, orange pour le
- * mode de secours.
+ * Identité marocaine contemporaine (concept du 31 décembre 2026) :
+ * bleu nuit pour la structure, bleu signal pour « garer », cuivre pour « retrouver »,
+ * or doux pour les petits reflets, ivoire pour lire, vert réservé à la réussite.
+ *
+ * Le cuivre de la palette (#D98236) est trop clair pour du texte sur ivoire (2,6:1) :
+ * les boutons et les textes cuivre utilisent [CopperDeep], le cuivre pur reste pour
+ * les accents et le fond bleu nuit.
  */
 object Smc {
-    val Background = Color(0xFFF4F7FD)
-    val Surface = Color(0xFFFFFFFF)
-    val SurfaceHigh = Color(0xFFEAF1FF)
-    val Border = Color(0xFFE8EDF6)
-    val BorderStrong = Color(0xFFCFD8EA)
-    val Hatch1 = Color(0xFFEEF2FA)
-    val Hatch2 = Color(0xFFE3EAF6)
-    val Text = Color(0xFF0F1A33)
-    val TextSoft = Color(0xFF1E2A4A)
-    val Muted = Color(0xFF4B5A7C)
-    val Dim = Color(0xFF6B7896)
-    val Faint = Color(0xFF8A96B3)
-    val Blue = Color(0xFF1F6BFF)
-    val BlueLight = Color(0xFF4A8BFF)
-    val BlueDark = Color(0xFF1D5CF0)
-    val BlueSoft = Color(0xFFE3EBFF)
-    val OnBlue = Color(0xFFFFFFFF)
-    val Violet = Color(0xFF8B6CF6)
-    val VioletLight = Color(0xFF7C8CFF)
-    val VioletSoft = Color(0xFFF1EDFF)
-    val Success = Color(0xFF16A34A)
-    val SuccessSoft = Color(0xFFDCFCE7)
-    val OnSuccessSoft = Color(0xFF166534)
-    val Warn = Color(0xFFD97706)
-    val WarnBright = Color(0xFFF59E0B)
-    val WarnSoft = Color(0xFFFFF4E0)
-    val OnWarnSoft = Color(0xFF92400E)
-    val Off = Color(0xFFCFD8EA)
+    // Structure : bleu nuit, et ce qui s'écrit dessus.
+    val Night = Color(0xFF102B4E)
+    val NightDeep = Color(0xFF0A1D36)
+    val NightHigh = Color(0xFF1B3D68)
+    val Ivory = Color(0xFFF7F2E8)
+    val OnNight = Ivory
+    val OnNightSoft = Color(0xFFC9D3E0)
+    val Gold = Color(0xFFE9B96E)
 
-    /** Dégradé du bouton principal et de la carte « Park my car ». */
-    val BlueGradient: Brush get() = Brush.linearGradient(listOf(BlueLight, BlueDark))
+    // Surfaces de lecture : ivoire.
+    val Background = Ivory
+    val Surface = Color(0xFFFFFDF8)
+    val SurfaceHigh = Color(0xFFF1E9DB)
+    val Border = Color(0xFFE8DFCF)
+    val BorderStrong = Color(0xFFCFC3AE)
+    val Hatch1 = Color(0xFFF3ECDF)
+    val Hatch2 = Color(0xFFEAE0CE)
+    val Text = Night
+    val TextSoft = Color(0xFF1F3A5C)
+    val Muted = Color(0xFF465672)
+    val Dim = Color(0xFF5A6880)
+    val Faint = Color(0xFF657088)
+    val Off = Color(0xFFCFC3AE)
 
-    /** Dégradé de la carte « Find my car ». */
-    val VioletGradient: Brush get() = Brush.linearGradient(listOf(VioletLight, Color(0xFF8B5CF6)))
+    // Garer, états actifs, éléments interactifs.
+    val Blue = Color(0xFF126A9C)
+    val BlueLight = Color(0xFF1771A4)
+    val BlueDark = Color(0xFF0E5A86)
+    val BlueSoft = Color(0xFFE0ECF2)
+    val OnBlue = Ivory
+
+    // Retrouver, guidage, accents.
+    val Copper = Color(0xFFD98236)
+    val CopperLight = Color(0xFFAC5A1B)
+    val CopperDeep = Color(0xFF9C5016)
+    val CopperSoft = Color(0xFFFBE8D6)
+
+    // Réussite, uniquement.
+    val Success = Color(0xFF147E78)
+    val SuccessSoft = Color(0xFFDCEFEC)
+    val OnSuccessSoft = Color(0xFF0F5F5A)
+
+    val Warn = Color(0xFFA65410)
+    val WarnBright = Copper
+    val WarnSoft = Color(0xFFFCEBD2)
+    val OnWarnSoft = Color(0xFF7A3F0C)
+
+    /** Dégradé très doux des boutons « garer ». */
+    val BlueGradient: Brush get() = Brush.verticalGradient(listOf(BlueLight, BlueDark))
+
+    /** Dégradé très doux des boutons « retrouver ». */
+    val CopperGradient: Brush get() = Brush.verticalGradient(listOf(CopperLight, CopperDeep))
 }
 
 /** Plus Jakarta Sans : une seule famille pour le texte, les titres et les chiffres. */
@@ -84,9 +105,9 @@ private val LightColors = lightColorScheme(
     onPrimary = Smc.OnBlue,
     primaryContainer = Smc.BlueSoft,
     onPrimaryContainer = Smc.Text,
-    secondary = Smc.Violet,
+    secondary = Smc.CopperDeep,
     onSecondary = Smc.OnBlue,
-    secondaryContainer = Smc.VioletSoft,
+    secondaryContainer = Smc.CopperSoft,
     onSecondaryContainer = Smc.Text,
     tertiary = Smc.Success,
     onTertiary = Smc.OnBlue,

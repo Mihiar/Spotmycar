@@ -1,6 +1,6 @@
 # SpotMyCar : document de contexte du projet
 
-> Document vivant. À mettre à jour à chaque décision. Dernière mise à jour : 18 novembre 2026.
+> Document vivant. À mettre à jour à chaque décision. Dernière mise à jour : 31 décembre 2026.
 
 ## En une phrase
 
@@ -18,7 +18,7 @@ souterrain où le GPS ne passe pas, et qui aide à la retrouver.
 | Marché | Maroc d'abord, puis international | Français, anglais et arabe dès la v1 |
 | Distribution | Lien direct (APK) + Google Play en parallèle | Google impose ~3 semaines à un compte neuf ; le lien direct est disponible tout de suite |
 | Hébergement | GitHub (code, page web, fichier à télécharger) | Gratuit, et l'app n'a aucun serveur à faire tourner |
-| Direction visuelle | « SpotMyCar Prototype v2 » (Claude Design) : thème clair, fond `#F4F7FD`, bleu `#1F6BFF` (garer), violet `#8B6CF6` (retrouver), police Plus Jakarta Sans | Choisie le 13 novembre 2026 ; remplace le prototype 3a « sombre technique » du 12 novembre |
+| Direction visuelle | « Identité marocaine contemporaine » : bleu nuit `#102B4E` (structure), bleu signal `#126A9C` (garer), cuivre `#D98236` (retrouver ; `#9C5016` pour les boutons et textes, lisible), or doux `#E9B96E`, ivoire `#F7F2E8` (lecture), vert `#147E78` (réussite seulement), police Plus Jakarta Sans, slogan « Find Your Way Back. » dans toutes les langues | Concept du 31 décembre 2026 ; remplace le « Prototype v2 » clair bleu du 13 novembre |
 | Identifiant de l'app | `app.spotmycar.android` | Définitif une fois publié sur Google Play |
 | Android minimum | Android 8.0 (API 26) ; cible Android 16 (API 36) | API 36 est exigée par Google Play pour toute nouvelle app |
 | Podomètre | v1 : les pas font baisser la distance pendant le guidage quand le GPS ne passe plus (≈ 0,7 m par pas). v1.1 : enregistrer le trajet voiture → sortie et le refaire à l'envers | Décidé le 18 novembre 2026 : petit et sûr pour le lancement ; le trajet complet est la grande mise à jour suivante |
@@ -39,21 +39,21 @@ souterrain où le GPS ne passe pas, et qui aide à la retrouver.
 4. **La fiabilité est toujours visible** : un pourcentage à l'enregistrement, une pastille
    « Direction fiable » ou « Direction estimée · ± N m » pendant le guidage.
 5. **Règle du pic et de la fin.** L'écran « Trouvée ! » clôt le parcours sur une note heureuse.
-6. **Deux gestes sur l'accueil** : « Park my car » et « Find my car ». Celle qui sert est mise
-   en avant (bleue sans voiture enregistrée, violette avec).
-7. **Thème clair bleu**, cartes blanches très arrondies, gros chiffres.
+6. **Deux gestes sur l'accueil** : « Park My Car » (bleu) puis « Find My Car » (cuivre), de même taille et toujours
+   au même endroit.
+7. **Un écran = une tâche.** Zellige en liseré discret, jamais derrière un texte ; icônes au trait de même épaisseur ;
+   aucune animation décorative en boucle (les ondes ne bougent que pendant une vraie mesure).
 
 ## Ce que fait la v1
 
-- **Lancement** : la spirale, le nom, la phrase d'accroche (une seconde et demie).
+- **Lancement** : la voiture seule, le nom, le slogan (une seconde et demie).
 - **Introduction** (une fois) : trois pages — la place s'enregistre seule ; niveau, zone, place ; on vous ramène.
 - **Mise en route** (juste après l'introduction) : une autorisation par écran, avec sa raison et un seul bouton —
   position, choix de la voiture (Bluetooth), position « toujours », notifications. Chaque étape peut être remise à
   « Plus tard » ; celles déjà réglées ne s'affichent pas.
 - **Refus définitif** : après deux refus, Android n'affiche plus sa fenêtre. L'app le détecte et le bouton ouvre
   alors directement les paramètres de l'app (mise en route, Réglages, guidage, alertes).
-- **Accueil** (onglet) : deux grands boutons **ronds**, « Park my car » et « Find my car ». Voiture enregistrée :
-  « Find my car » passe **en premier et en grand**, « Park my car » devient petit et discret (26 nov. 2026). Avec une voiture
+- **Accueil** (onglet) : la médina au crépuscule, le logo, puis deux grandes actions de même taille. Avec une voiture
   enregistrée : ses repères, sa fiabilité, la photo, « Modifier la place » et le partage. Les places précédentes
   ne sont plus sur l'accueil : elles sont dans l'Historique. Seule exception (26 nov. 2026) : quand aucune
   voiture n'est enregistrée, l'accueil montre le **dernier stationnement** (une seule ligne) ; tous les autres sont dans l'Historique.
@@ -99,9 +99,10 @@ app/src/main/java/app/spotmycar/android/
   location/Barometer.kt        baromètre : pression près de la voiture, écart de niveaux au retour
   location/Reliability.kt      fiabilité de la position (GPS réel ou entrée du parking) et score des repères
   location/CompassQuality.kt   boussole fiable ou perturbée (calibration)
-  ui/theme/Theme.kt            couleurs et police de la direction « clair bleu » (prototype v2)
-  ui/Common.kt, Widgets.kt     briques visuelles : boutons, cartes, spirale, lignes de signal, fiabilité
-  ui/HomeScreen.kt             accueil : cartes « Park my car » et « Find my car »
+  ui/theme/Theme.kt            couleurs et police de l'identité marocaine
+  ui/Common.kt, Widgets.kt     briques visuelles : boutons, cartes, logo, lignes de signal, fiabilité
+  ui/Backdrops.kt              fonds : médina, bleu nuit, ivoire ; icônes des barres du système
+  ui/HomeScreen.kt             accueil : actions « Park my car » et « Find my car »
   ui/ParkFlowScreens.kt        lancement, détection auto, voiture localisée, mode de secours, enregistrée
   ui/FindScreens.kt            recherche, « Trouvée ! »
   ui/GuideScreen.kt            guidage par pas, fiabilité, changement d'étage
@@ -132,6 +133,8 @@ docs/                          page web + politique de confidentialité (GitHub 
 - [x] Phase 1 de l'audit (10 déc. 2026) : 4 défauts P0 corrigés (sauvegarde automatique vérifiée et protégée,
       entrée du parking ≠ voiture, boussole perturbée signalée). Testé par des tests automatiques ;
       **pas encore testé sur téléphone.**
+- [x] Identité marocaine appliquée à tous les écrans (31 déc. 2026), sans toucher à la logique.
+      **Pas encore testé sur téléphone.**
 - [ ] Test sur le Xiaomi : parcours manuel, parking sans GPS, Bluetooth automatique, alertes, boussole,
       baromètre (changement d'étage) et mode de secours
 - [ ] Clé de signature créée et mise à l'abri
@@ -163,7 +166,7 @@ docs/                          page web + politique de confidentialité (GitHub 
   de plus, et aucune carte des Wi-Fi de parking n'existe), le scan de QR code ou de pilier, et les photos
   d'illustration (remplacées par des dessins). Les pas du guidage sont une animation qui indique la
   direction ; ils ne comptent pas les vrais pas.
-- **Page web** (`docs/`) : aux couleurs du thème bleu. Elle n'est pas encore en ligne : il faut activer
+- **Page web** (`docs/`) : aux couleurs de l'identité marocaine. Elle n'est pas encore en ligne : il faut activer
   GitHub Pages (voir `LANCEMENT.md`). Son bouton pointe vers la dernière version publiée, qui n'existe
   qu'après la v1.0.0.
 - **Envoi de fichiers sur GitHub** : ne jamais déposer les fichiers en vrac à la racine du dépôt

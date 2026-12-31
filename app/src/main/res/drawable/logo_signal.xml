@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les deux ondes de repérage au-dessus de la voiture, à superposer à logo_car. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="68dp"
+    android:viewportWidth="96"
+    android:viewportHeight="68">
+    <path
+        android:pathData="M44,17.2C47,14.4 52,14.4 55,17.2M38,10.8C44.5,4.8 54.5,4.8 61,10.8"
+        android:strokeColor="#FFD98236"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

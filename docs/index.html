@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpotMyCar : retrouvez votre voiture, même sans GPS</title>
 <meta name="description" content="SpotMyCar note votre place de parking tout seul quand votre téléphone quitte le Bluetooth de la voiture. Étage, photo, itinéraire. Gratuit, sans compte, sans publicité.">
-<meta name="theme-color" content="#1F6BFF">
+<meta name="theme-color" content="#102B4E">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root {
-    --concrete: #F4F7FD;
-    --concrete-deep: #DDE5F4;
-    --paint-white: #FFFFFF;
-    --sign-blue: #1F6BFF;
-    --sign-blue-deep: #1653D6;
-    --pin-amber: #B8A6FF;
-    --ink: #142033;
-    --ink-soft: #46536A;
+    --concrete: #F7F2E8;
+    --concrete-deep: #E8DFCF;
+    --paint-white: #FFFDF8;
+    --sign-blue: #126A9C;
+    --sign-blue-deep: #D98236;
+    --pin-amber: #E9B96E;
+    --ink: #102B4E;
+    --ink-soft: #465672;
     --display: "Roboto Condensed", "Arial Narrow", "Helvetica Neue Condensed", "Liberation Sans Narrow", sans-serif-condensed, system-ui, sans-serif;
     --body: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", sans-serif;
   }
@@ -37,7 +37,7 @@
   /* ── En-tête ─────────────────────────────── */
   .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; }
   .brand { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-stretch: condensed; font-weight: 700; font-size: 1.5rem; letter-spacing: 0.01em; color: var(--ink); text-decoration: none; }
-  .brand svg { width: 26px; height: 26px; flex: none; }
+  .brand svg { width: 42px; height: 31px; flex: none; }
   .langs { display: flex; gap: 4px; }
   .langs button {
     font: inherit; font-size: 0.95rem; font-weight: 600; color: var(--ink-soft);
@@ -46,9 +46,9 @@
   .langs button[aria-pressed="true"] { background: var(--ink); color: var(--paint-white); }
 
   /* ── Le pilier (hero) ────────────────────── */
-  .pillar { background: var(--paint-white); border-radius: 6px; overflow: hidden; box-shadow: 0 1px 0 var(--concrete-deep), 0 18px 40px -22px rgba(20, 32, 51, 0.45); }
+  .pillar { background: var(--paint-white); border-radius: 6px; overflow: hidden; box-shadow: 0 1px 0 var(--concrete-deep), 0 18px 40px -22px rgba(16, 43, 78, 0.45); }
   .band {
-    position: relative; background: var(--sign-blue); color: var(--paint-white);
+    position: relative; background: var(--ink); color: var(--paint-white);
     display: flex; align-items: center; justify-content: space-between;
     padding: clamp(14px, 3vw, 28px) clamp(18px, 5vw, 48px) 10px; min-height: clamp(170px, 42vw, 300px); overflow: hidden;
   }
@@ -79,10 +79,10 @@
     background: var(--pin-amber); color: var(--ink); text-decoration: none;
     font-family: var(--display); font-stretch: condensed; font-weight: 700; font-size: clamp(1.2rem, 5.2vw, 1.45rem);
     padding: 16px clamp(14px, 4vw, 28px); min-height: 64px; border-radius: 6px; border: 0; cursor: pointer;
-    box-shadow: 0 5px 0 #B87806;
+    box-shadow: 0 5px 0 #A65410;
   }
   @media (max-width: 520px) { .pitch .cta { display: flex; width: 100%; } }
-  .cta:active { transform: translateY(3px); box-shadow: 0 2px 0 #B87806; }
+  .cta:active { transform: translateY(3px); box-shadow: 0 2px 0 #A65410; }
   .cta svg { width: 26px; height: 26px; flex: none; }
   .cta-note { margin: 16px 0 0; color: var(--ink-soft); font-size: 0.98rem; }
   .pending { margin: 10px 0 0; font-size: 0.92rem; color: var(--ink-soft); }
@@ -113,7 +113,7 @@
 
   .testers { background: var(--ink); color: var(--paint-white); border-radius: 6px; padding: clamp(24px, 5vw, 44px); }
   .testers h2 { color: var(--paint-white); }
-  .testers .prose { color: #C6CEDC; }
+  .testers .prose { color: #C9D3E0; }
   .testers .cta { margin-top: 24px; }
 
   footer { margin-top: clamp(48px, 9vw, 90px); padding: 26px 0 40px; border-top: 5px solid var(--paint-white); color: var(--ink-soft); font-size: 0.98rem; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
@@ -126,8 +126,8 @@
 
   <header class="top">
     <a class="brand" href="./" aria-label="SpotMyCar">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1F6BFF" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#B8A6FF"/></svg>
-      SpotMyCar
+      <svg viewBox="4 0 90 66" aria-hidden="true"><path fill="#102B4E" fill-rule="evenodd" d="M8,53V44C8,41 10,39.4 13,38.8L25,36.5L36,26.5C38,24.8 40.5,24 43,24H60C63.5,24 66.5,25.3 69,27.6L78,36L84.5,37.6C87.5,38.4 89,40.5 89,43.5V52C89,53.7 87.7,55 86,55H82.2A9.2,9.2 0,0 0,63.8 55H33.2A9.2,9.2 0,0 0,14.8 55H10C8.9,55 8,54.1 8,53ZM32,36.5H49V28H43.2C41.8,28 40.6,28.5 39.5,29.4ZM53,36.5H72.5L66,30.3C64.3,28.8 62.3,28 60,28H53ZM24,48.8A6.2,6.2 0,1 1,24 61.2A6.2,6.2 0,1 1,24 48.8ZM73,48.8A6.2,6.2 0,1 1,73 61.2A6.2,6.2 0,1 1,73 48.8Z"/><path fill="none" stroke="#D98236" stroke-width="3.6" stroke-linecap="round" d="M44,17.2C47,14.4 52,14.4 55,17.2M38,10.8C44.5,4.8 54.5,4.8 61,10.8"/></svg>
+      <span dir="ltr">SpotMy<span style="color:#9C5016">Car</span></span>
     </a>
     <div class="langs" role="group" aria-label="Langue / Language / اللغة">
       <button type="button" data-lang="fr" aria-pressed="true">FR</button>
@@ -142,7 +142,7 @@
         <p class="level">&minus;2</p>
         <div class="drop">
           <span class="ring"></span><span class="ring"></span>
-          <svg viewBox="0 0 24 24"><path fill="#B8A6FF" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#FFFFFF"/></svg>
+          <svg viewBox="4 0 90 66"><path fill="#F7F2E8" fill-rule="evenodd" d="M8,53V44C8,41 10,39.4 13,38.8L25,36.5L36,26.5C38,24.8 40.5,24 43,24H60C63.5,24 66.5,25.3 69,27.6L78,36L84.5,37.6C87.5,38.4 89,40.5 89,43.5V52C89,53.7 87.7,55 86,55H82.2A9.2,9.2 0,0 0,63.8 55H33.2A9.2,9.2 0,0 0,14.8 55H10C8.9,55 8,54.1 8,53ZM32,36.5H49V28H43.2C41.8,28 40.6,28.5 39.5,29.4ZM53,36.5H72.5L66,30.3C64.3,28.8 62.3,28 60,28H53ZM24,48.8A6.2,6.2 0,1 1,24 61.2A6.2,6.2 0,1 1,24 48.8ZM73,48.8A6.2,6.2 0,1 1,73 61.2A6.2,6.2 0,1 1,73 48.8Z"/><path fill="none" stroke="#D98236" stroke-width="3.6" stroke-linecap="round" d="M44,17.2C47,14.4 52,14.4 55,17.2M38,10.8C44.5,4.8 54.5,4.8 61,10.8"/></svg>
         </div>
       </div>
       <div class="pitch">

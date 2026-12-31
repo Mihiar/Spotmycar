@@ -28,10 +28,10 @@ class MainActivity : ComponentActivity() {
     private val openGuideRequest = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Thème clair : icônes des barres système foncées sur fond bleu pâle.
+        // Lancement sur bleu nuit : icônes claires. Ensuite, chaque écran choisit (SystemBarIcons).
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
         ParkingStore.ensureLoaded(this)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Symbole de SpotMyCar : la voiture seule (teintée selon le fond). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="68dp"
+    android:viewportWidth="96"
+    android:viewportHeight="68">
+    <path
+        android:fillColor="#FFF7F2E8"
+        android:fillType="evenOdd"
+        android:pathData="M8,53V44C8,41 10,39.4 13,38.8L25,36.5L36,26.5C38,24.8 40.5,24 43,24H60C63.5,24 66.5,25.3 69,27.6L78,36L84.5,37.6C87.5,38.4 89,40.5 89,43.5V52C89,53.7 87.7,55 86,55H82.2A9.2,9.2 0,0 0,63.8 55H33.2A9.2,9.2 0,0 0,14.8 55H10C8.9,55 8,54.1 8,53ZM32,36.5H49V28H43.2C41.8,28 40.6,28.5 39.5,29.4ZM53,36.5H72.5L66,30.3C64.3,28.8 62.3,28 60,28H53ZM24,48.8A6.2,6.2 0,1 1,24 61.2A6.2,6.2 0,1 1,24 48.8ZM73,48.8A6.2,6.2 0,1 1,73 61.2A6.2,6.2 0,1 1,73 48.8Z" />
+</vector>

@@ -1,7 +1,5 @@
 package app.spotmycar.android.ui
 
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import android.Manifest
@@ -40,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -110,7 +109,7 @@ fun AlertsScreen(spot: ParkingSpot?, resumeTick: Int, onBack: () -> Unit, onOpen
         // Les alertes ne sont plus un onglet : on y vient depuis les Réglages, et on y retourne.
         IconButton(onClick = onBack) {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                painter = painterResource(R.drawable.ic_arrow_back),
                 contentDescription = stringResource(R.string.action_back),
                 tint = Smc.Muted,
             )
@@ -128,8 +127,11 @@ fun AlertsScreen(spot: ParkingSpot?, resumeTick: Int, onBack: () -> Unit, onOpen
                         modifier = Modifier
                             .size(30.dp)
                             .clip(RoundedCornerShape(7.dp))
-                            .background(Smc.Blue),
-                    )
+                            .background(Smc.Night),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BrandMark(width = 22.dp)
+                    }
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text(

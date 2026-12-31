@@ -1,6 +1,5 @@
 package app.spotmycar.android.ui
 
-import android.app.Activity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.heightIn
@@ -8,20 +7,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
-import androidx.core.view.WindowCompat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,10 +25,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,14 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -64,31 +50,22 @@ import app.spotmycar.android.ui.theme.Smc
 import app.spotmycar.android.util.SpotText
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextAlign
 import app.spotmycar.android.data.FindSession
 import app.spotmycar.android.location.PlaceNamer
 import app.spotmycar.android.util.Haptics
 import app.spotmycar.android.util.VictoryCard
 import kotlinx.coroutines.delay
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 /*
  * Le parcours « Find my car » du prototype v2 :
  * Guidage → Trouvée ! (sans écran de recherche intermédiaire)
  */
 
-/** Le bleu de fond de l'écran « Trouvée ! » (reçu). Texte blanc lisible dessus (contraste > 4,5:1). */
-val ArrivedBlue = Color(0xFF1D4ED8)
-
-private val PAPER = Color.White
-private val INK = Color(0xFF0F172A)
-private val INK_SOFT = Color(0xFF475569)
-private val DASH = Color(0xFF94A3B8)
-private val NOTE = Color(0xFFFDE68A)
+private val PAPER = Smc.Surface
+private val INK = Smc.Text
+private val INK_SOFT = Smc.Muted
+private val DASH = Smc.BorderStrong
 
 /**
  * « Trouvée ! » : le reçu de retrouvailles (maquette B2).
@@ -103,21 +80,6 @@ fun ArrivedScreen(spot: ParkingSpot, onDone: () -> Unit, onParkAnother: () -> Un
     val context = LocalContext.current
     val result = remember(spot.savedAt) { FindSession.finish(context, spot) }
     val brag = remember(result) { VictoryCard.brag(context, result) }
-
-    // Icônes claires dans la barre d'état et la barre de navigation, sur le fond bleu.
-    val view = LocalView.current
-    DisposableEffect(view) {
-        val window = (view.context as? Activity)?.window
-        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        val lightStatus = controller?.isAppearanceLightStatusBars
-        val lightNav = controller?.isAppearanceLightNavigationBars
-        controller?.isAppearanceLightStatusBars = false
-        controller?.isAppearanceLightNavigationBars = false
-        onDispose {
-            if (lightStatus != null) controller?.isAppearanceLightStatusBars = lightStatus
-            if (lightNav != null) controller?.isAppearanceLightNavigationBars = lightNav
-        }
-    }
 
     val printed = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
@@ -150,7 +112,6 @@ fun ArrivedScreen(spot: ParkingSpot, onDone: () -> Unit, onParkAnother: () -> Un
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ArrivedBlue)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp)
             .padding(top = 28.dp, bottom = 20.dp),
@@ -158,7 +119,7 @@ fun ArrivedScreen(spot: ParkingSpot, onDone: () -> Unit, onParkAnother: () -> Un
     ) {
         Text(
             text = stringResource(R.string.arrived_title),
-            color = Color.White,
+            color = Smc.OnNight,
             fontFamily = Jakarta,
             fontWeight = FontWeight.ExtraBold,
             fontSize = 34.sp,
@@ -216,7 +177,7 @@ fun ArrivedScreen(spot: ParkingSpot, onDone: () -> Unit, onParkAnother: () -> Un
                     )
                     Text(
                         text = stringResource(R.string.receipt_found),
-                        color = ArrivedBlue,
+                        color = Smc.Success,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
@@ -253,7 +214,7 @@ fun ArrivedScreen(spot: ParkingSpot, onDone: () -> Unit, onParkAnother: () -> Un
             Spacer(Modifier.height(20.dp))
             Text(
                 text = brag,
-                color = NOTE,
+                color = Smc.Gold,
                 fontFamily = Jakarta,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 15.sp,
@@ -265,22 +226,22 @@ fun ArrivedScreen(spot: ParkingSpot, onDone: () -> Unit, onParkAnother: () -> Un
         ReceiptButton(
             text = stringResource(R.string.action_done),
             onClick = onDone,
-            container = Color.White,
-            content = ArrivedBlue,
+            container = Smc.Ivory,
+            content = Smc.Night,
         )
         Spacer(Modifier.height(12.dp))
         ReceiptButton(
             text = stringResource(R.string.victory_share),
             onClick = { VictoryCard.share(context, result) },
             container = Color.Transparent,
-            content = Color.White,
-            border = Color(0xFF93C5FD),
-            icon = rememberVectorPainter(Icons.Filled.Share),
+            content = Smc.OnNight,
+            border = Smc.Gold.copy(alpha = 0.6f),
+            icon = painterResource(R.drawable.ic_share),
         )
         TextButton(onClick = onParkAnother, modifier = Modifier.padding(top = 6.dp)) {
             Text(
                 text = stringResource(R.string.arrived_new),
-                color = Color.White,
+                color = Smc.OnNight,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -330,7 +291,7 @@ private fun ReceiptDivider() {
     }
 }
 
-/** Bouton plein écran de l'écran « Trouvée ! » (fond bleu : couleurs propres à cet écran). */
+/** Bouton plein écran de l'écran « Trouvée ! » (fond bleu nuit : couleurs propres à cet écran). */
 @Composable
 private fun ReceiptButton(
     text: String,

@@ -13,6 +13,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,7 +52,6 @@ import androidx.compose.ui.unit.sp
 import app.spotmycar.android.R
 import app.spotmycar.android.data.ParkingSpot
 import app.spotmycar.android.ui.theme.Smc
-import app.spotmycar.android.ui.theme.tracking
 import app.spotmycar.android.util.Actions
 import app.spotmycar.android.util.SpotText
 
@@ -57,13 +62,13 @@ fun PhotoViewer(spot: ParkingSpot, onClose: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Smc.Background.copy(alpha = 0.97f))
+            .background(Smc.NightDeep.copy(alpha = 0.97f))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 22.dp, vertical = 16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            BarTitle(text = stringResource(R.string.photo_viewer_title), modifier = Modifier.weight(1f))
+            BarTitle(text = stringResource(R.string.photo_viewer_title), modifier = Modifier.weight(1f), color = Smc.OnNight)
             GhostButton(text = stringResource(R.string.action_close), onClick = onClose)
         }
         Spacer(Modifier.height(18.dp))
@@ -88,7 +93,7 @@ fun PhotoViewer(spot: ParkingSpot, onClose: () -> Unit) {
         val caption = SpotText.garageLine(context, spot)
         if (caption.isNotBlank()) {
             Spacer(Modifier.height(14.dp))
-            Text(text = caption, color = Smc.Muted, fontSize = 14.5.sp)
+            Text(text = caption, color = Smc.OnNightSoft, fontSize = 14.5.sp)
         }
     }
 }
@@ -211,43 +216,47 @@ private fun ShareTarget(label: String, modifier: Modifier = Modifier, onClick: (
     }
 }
 
-/** Les trois onglets du bas : Ma voiture, Historique, Alertes. */
+/** Les trois onglets du bas (Ma voiture, Historique, Réglages), sur bleu nuit, avec des icônes fines. */
 @Composable
 fun BottomTabs(current: Screen, onSelect: (Screen) -> Unit) {
-    Column(modifier = Modifier.background(Smc.Background)) {
+    Column(
+        modifier = Modifier
+            .background(Smc.NightDeep)
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(Smc.Border),
+                .background(Smc.Gold.copy(alpha = 0.35f)),
         )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .padding(horizontal = 20.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             listOf(
-                Screen.HOME to R.string.tab_car,
-                Screen.HISTORY to R.string.tab_history,
-                Screen.SETTINGS to R.string.settings_title,
-            ).forEach { (target, label) ->
+                Triple(Screen.HOME, R.string.tab_car, R.drawable.ic_car),
+                Triple(Screen.HISTORY, R.string.tab_history, R.drawable.ic_history),
+                Triple(Screen.SETTINGS, R.string.settings_title, R.drawable.ic_settings),
+            ).forEach { (target, label, icon) ->
                 val selected = target == current
-                val color = if (selected) Smc.Blue else Smc.Faint
+                val color = if (selected) Smc.Gold else Smc.OnNightSoft
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .clip(SmcShape)
-                        .clickable { onSelect(target) }
+                        .selectable(selected = selected, role = Role.Tab) { onSelect(target) }
                         .padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(RoundedCornerShape(99.dp))
-                            .background(color),
+                    Icon(
+                        painter = painterResource(icon),
+                        contentDescription = null,
+                        tint = color,
+                        modifier = Modifier.size(23.dp),
                     )
                     Text(
                         text = stringResource(label),

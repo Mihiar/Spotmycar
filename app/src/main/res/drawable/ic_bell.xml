@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône au trait : même épaisseur et mêmes proportions pour toute l'app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M6,10A6,6 0,0 1,18 10C18,15 20,16.6 20,16.6H4C4,16.6 6,15 6,10ZM10,19.8C10.5,20.5 11.2,20.8 12,20.8C12.8,20.8 13.5,20.5 14,19.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
