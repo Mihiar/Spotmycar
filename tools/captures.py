@@ -49,8 +49,7 @@ for i in range(6): a('emu','geo','fix','-6.8515','33.9730');time.sleep(1)
 shot('14_guidage');swipe();shot('14b_guidage_bas');sh('input swipe 500 500 500 1700 300')
 for i in range(8): a('emu','geo','fix','-6.8498','33.9716');time.sleep(1)
 shot('15_tout_pres');swipe();ts=re.findall(r'text="([^"]+)"',dump());print(ts)
-for x in ts:
-    if 'trouv' in x.lower(): tap(x);break
+tap('Je la vois !')
 time.sleep(2);shot('16_trouvee');swipe();tap('Terminé');shot('17_accueil_dernier');tap('Historique');shot('18_historique');tap('Ma voiture')
 sh('wm size 720x1280');sh('wm density 320');time.sleep(4);sh(f'am start -n {P}/.MainActivity');time.sleep(4);shot('20_petit_accueil')
 sh('settings put system font_scale 1.3');time.sleep(4);shot('21_petit_grand_texte');sh('settings put system font_scale 1.0');time.sleep(2)
