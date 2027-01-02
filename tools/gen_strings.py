@@ -276,7 +276,7 @@ S = [
  ("notification_ask_new", "New spot", "Nouvelle place", "مكان جديد"),
  ("notification_ask_keep", "Keep saved spot", "Garder l'ancienne", "الاحتفاظ بالمكان المحفوظ"),
  ("guide_compass_calibrate", "Compass disturbed: move your phone in a figure 8", "Boussole perturbée : faites un 8 avec le téléphone", "البوصلة مضطربة: حرّك هاتفك على شكل رقم 8"),
- ("guide_entrance_only", "Saved position: the car park entrance. Then follow the level.", "Position enregistrée : l'entrée du parking. Ensuite, suivez le niveau.", "الموقع المحفوظ: مدخل الموقف. بعد ذلك اتبع الطابق."),
+ ("guide_entrance_only", "Approximate position (often the car park entrance). Then follow the level.", "Position approximative (souvent l'entrée du parking). Ensuite, suivez le niveau.", "موقع تقريبي (غالباً مدخل الموقف). بعد ذلك اتبع الطابق."),
  ('notification_test_title', 'Bluetooth test', 'Test Bluetooth', 'اختبار البلوتوث'),
  ('notification_test_disconnected', '%1$s disconnected. %2$s', '%1$s déconnecté. %2$s', 'انفصل %1$s. %2$s'),
  ('notification_test_connected', '%1$s connected. %2$s', '%1$s connecté. %2$s', 'اتصل %1$s. %2$s'),
@@ -304,6 +304,15 @@ S = [
  ('bt_log_position_entrance', 'Position: the last one known (often the car park entrance).', "Position : la dernière connue (souvent l'entrée du parking).", 'الموقع: آخر موقع معروف (غالباً مدخل الموقف).'),
  ('bt_log_position_off', 'Position: none, location was turned off. Without it, no map when you come back.', 'Position : aucune, la localisation était coupée. Sans elle, pas de carte au retour.', 'الموقع: لا شيء، كان الموقع متوقفاً. بدونه لا توجد خريطة عند العودة.'),
  ('bt_log_position_none', 'Position: none, no GPS signal here.', 'Position : aucune, pas de signal GPS ici.', 'الموقع: لا شيء، لا توجد إشارة GPS هنا.'),
+ ('guide_searching', 'Looking for your position. If nothing comes, move to open air for a moment.', "Recherche de votre position. Si rien ne vient, allez un instant à l'air libre.", 'جارٍ البحث عن موقعك. إن لم يظهر شيء، اخرج إلى مكان مفتوح للحظة.'),
+ ('guide_location_off', "Your phone's location is off: no distance and no arrow without it.", 'La localisation du téléphone est coupée : sans elle, ni distance ni flèche.', 'الموقع متوقف في هاتفك: بدونه لا مسافة ولا سهم.'),
+ ('guide_not_precise', 'Only approximate location is allowed. Allow precise location to be guided.', 'Seule la position approximative est autorisée. Autorisez la position exacte pour être guidé.', 'الموقع التقريبي فقط مسموح به. اسمح بالموقع الدقيق ليتم إرشادك.'),
+ ('guide_allow_precise', 'Allow precise location', 'Autoriser la position exacte', 'السماح بالموقع الدقيق'),
+ ('guide_car_near', 'Car Bluetooth detected: it is very close', 'Bluetooth de la voiture capté : elle est tout près', 'تم التقاط بلوتوث السيارة: إنها قريبة جداً'),
+ ('guide_spot_outdated', 'The car has been used since: this spot may be the old one.', "La voiture a servi depuis : cette place est peut-être l'ancienne.", 'استُخدمت السيارة بعد ذلك: قد يكون هذا المكان هو القديم.'),
+ ('notification_locating', 'Noting where the car is…', 'Je note où est la voiture…', 'جارٍ تسجيل مكان السيارة…'),
+ ('bt_log_position_no_background', 'Position: none, location is not set to "Allow all the time".', "Position : aucune, la localisation n'est pas sur « Toujours autoriser ».", 'الموقع: لا شيء، لم يتم اختيار «السماح طوال الوقت».'),
+ ('bt_log_check_connected', 'Check at %1$s: the car was still connected, ignored.', 'Vérification à %1$s : la voiture était encore connectée, ignoré.', 'التحقق عند %1$s: كانت السيارة لا تزال متصلة، تم التجاهل.'),
 ]
 
 def esc(text: str) -> str:

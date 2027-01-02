@@ -34,6 +34,10 @@ object LocationFetcher {
         isGranted(context, Manifest.permission.ACCESS_FINE_LOCATION) ||
             isGranted(context, Manifest.permission.ACCESS_COARSE_LOCATION)
 
+    /** Faux avec « position approximative » (Android 12+) : à 2 km près, on ne peut pas guider. */
+    fun hasPrecisePermission(context: Context): Boolean =
+        isGranted(context, Manifest.permission.ACCESS_FINE_LOCATION)
+
     /** « Toujours autoriser » : nécessaire pour l'enregistrement automatique, app fermée. */
     fun hasBackgroundPermission(context: Context): Boolean {
         if (!hasForegroundPermission(context)) return false
@@ -123,10 +127,13 @@ object LocationFetcher {
     private fun isRecent(location: Location): Boolean =
         SystemClock.elapsedRealtimeNanos() - location.elapsedRealtimeNanos <= MAX_LAST_KNOWN_AGE_NANOS
 
-    private fun Location.toFix(source: LocationSource): Fix = Fix(
+    fun Location.toFix(source: LocationSource): Fix = Fix(
         latitude = latitude,
         longitude = longitude,
         accuracyMeters = if (hasAccuracy()) accuracy else null,
         source = source,
+        takenAt = System.currentTimeMillis() -
+            ((SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos) / 1_000_000L).coerceAtLeast(0L),
+        speedMps = if (hasSpeed()) speed else null,
     )
 }

@@ -1,6 +1,6 @@
 # SpotMyCar : document de contexte du projet
 
-> Document vivant. À mettre à jour à chaque décision. Dernière mise à jour : 18 novembre 2026.
+> Document vivant. À mettre à jour à chaque décision. Dernière mise à jour : 27 décembre 2026.
 
 ## En une phrase
 
@@ -25,6 +25,7 @@ souterrain où le GPS ne passe pas, et qui aide à la retrouver.
 | Ordre des sources pendant le guidage | Cascade du plus sûr au moins sûr : GPS précis (≤ 15 m) → pas depuis le dernier point sûr → position approximative (Wi-Fi, antennes) seulement si elle est plus précise et cohérente → dernière position connue (< 3 min) comme point de départ → au-delà de 60 m d'incertitude, les repères guident. Longueur du pas mesurée au GPS quand on marche dehors | Décidé le 26 novembre 2026 (`location/PositionFusion.kt`, testé par `PositionFusionTest`) |
 | Sauvegarde automatique | La coupure Bluetooth n'enregistre plus tout de suite : attente de 2 min (une reconnexion annule), vérification que la voiture est à l'arrêt (deuxième position GPS), puis comparaison avec la place existante. Une place avec niveau, zone, note ou photo n'est jamais remplacée sans réponse à « Nouvelle place ? » (notification ou app) | Décidé le 10 décembre 2026, phase 1 de l'audit (`bluetooth/ParkingDecision.kt`, testé par `ParkingDecisionTest`) |
 | Fiabilité | Deux mesures séparées : la position enregistrée (seul un GPS réel peut être « élevé » ; une dernière position connue = entrée du parking) et les repères. La boussole perturbée est signalée (« faites un 8 ») | Décidé le 10 décembre 2026, phase 1 de l'audit (`Reliability.kt`, `CompassQuality.kt`, testés) |
+| Position de la voiture | La coupure est notée avant de chercher la position. Un service visible de 30 s laisse au GPS le temps de répondre. Chaque position est jugée sur son erreur réelle (précision + trajet possible entre la mesure et la coupure) ; la plus sûre est gardée. Sans position correcte, l'app en attend une pendant 20 min au plus. Une coupure est ignorée si la voiture est encore connectée | Décidé le 27 décembre 2026 (`bluetooth/ParkingFix.kt`, `ParkingFixService.kt`, `CarLink.kt`, simulé par `ParkingSimulationTest`) |
 
 ## Principes du produit
 
@@ -88,6 +89,9 @@ app/src/main/java/app/spotmycar/android/
   bluetooth/CarBluetoothReceiver.kt   LE cœur : (dé)connexion Bluetooth -> coupure notée ou annulée
   bluetooth/ParkingDecision.kt  règles : coupure courte, encore en route, même place, « Nouvelle place ? »
   bluetooth/ParkingCommitReceiver.kt  vérification 2 min après la coupure ; réponse à « Nouvelle place ? »
+  bluetooth/ParkingFix.kt      quelle position dit le mieux où est la voiture, et à combien de mètres près
+  bluetooth/ParkingFixService.kt  30 secondes de GPS juste après la coupure, app fermée
+  bluetooth/CarLink.kt         la voiture est-elle connectée en ce moment ?
   data/PendingParking.kt       la coupure en attente de vérification ou de réponse
   bluetooth/BluetoothHelper.kt appareils associés, état de l'automatique
   alerts/AlertScheduler.kt     programme les alertes (fermeture, durée, gratuité)
@@ -149,6 +153,12 @@ docs/                          page web + politique de confidentialité (GitHub 
 - **Position en arrière-plan** : Google Play l'examine à part (formulaire, vidéo,
   explication dans l'app, déjà en place). C'est le point le plus susceptible de retarder
   la validation.
+- **Service de premier plan « location »** : depuis le 27 décembre 2026, l'app en utilise un pendant 30 s.
+  Google Play demande de le déclarer aussi (« Foreground service permissions »), avec une vidéo.
+- **Textes générés** : `tools/gen_strings.py` a une cinquantaine de textes de retard sur les fichiers XML.
+  Ne pas le relancer avant la fusion de la PR #15, qui le resynchronise : il les effacerait.
+- **Bluetooth de la voiture éteinte** : contact coupé, l'autoradio n'émet plus rien. Il ne peut donc pas servir
+  de balise ; seule la position notée à la coupure ramène à la voiture.
 - **Xiaomi / MIUI** : sans « démarrage automatique » et « pas de restriction de
   batterie », le téléphone peut ne pas réveiller l'app à la déconnexion Bluetooth.
 - **Vérification des développeurs Android** : en 2027, Google étendra au monde entier

@@ -61,6 +61,14 @@ class PositionFusion(strideMeters: Float = DEFAULT_STRIDE) {
     var stride: Float = strideMeters.coerceIn(MIN_STRIDE, MAX_STRIDE)
         private set
 
+    /**
+     * Vrai quand chaque pas fait vraiment avancer l'estimation (podomètre autorisé et boussole).
+     * Sinon une ancienne position précise vieillit : sans cela elle refuserait pour toujours les
+     * suivantes, moins précises, et le guidage resterait figé pendant que l'utilisateur marche.
+     */
+    var stepsTracked: Boolean = true
+    private var lastFixMillis = 0L
+
     // Mesure de la longueur du pas : un point GPS très précis, et les pas comptés depuis.
     private var calibrationStart: Fix? = null
     private var stepsSinceCalibration = 0
@@ -80,12 +88,14 @@ class PositionFusion(strideMeters: Float = DEFAULT_STRIDE) {
     }
 
     /**
-     * Nouvelle position du téléphone.
+     * Nouvelle position du téléphone, reçue à [nowMillis] (n'importe quelle horloge qui avance).
      * @return vrai si elle a été retenue.
      */
-    fun onFix(fix: Fix): Boolean {
+    fun onFix(fix: Fix, nowMillis: Long = 0L): Boolean {
         if (fix.ageMillis > MAX_FIX_AGE_MILLIS) return false // position périmée
-        val now = current
+        val now = current?.let {
+            if (stepsTracked) it else it.copy(accuracy = it.accuracy + STRIDE_SPEED_MPS * (nowMillis - lastFixMillis) / 1000f)
+        }
         val accepted = when {
             fix.accuracy <= PRECISE_METERS -> true
             now == null -> true // mieux que rien
@@ -99,6 +109,7 @@ class PositionFusion(strideMeters: Float = DEFAULT_STRIDE) {
         }
         if (!accepted) return false
 
+        lastFixMillis = nowMillis
         val precise = fix.accuracy <= PRECISE_METERS
         current = Estimate(
             fix.latitude,
@@ -172,6 +183,9 @@ class PositionFusion(strideMeters: Float = DEFAULT_STRIDE) {
         /** Vitesse de marche, pour vieillir la dernière position connue. */
         const val WALKING_SPEED_MPS = 0.3f
 
+        /** Marche normale : ce que l'utilisateur a pu parcourir depuis la dernière position. */
+        const val STRIDE_SPEED_MPS = 1.4f
+
         /** Pas moyen d'un adulte, avant la première mesure. */
         const val DEFAULT_STRIDE = 0.7f
         const val MIN_STRIDE = 0.45f
@@ -184,6 +198,13 @@ class PositionFusion(strideMeters: Float = DEFAULT_STRIDE) {
         const val CALIBRATION_ACCURACY_METERS = 8f
         const val CALIBRATION_MIN_METERS = 30f
         const val CALIBRATION_MIN_STEPS = 25
+
+        /**
+         * Une position à 100 m près ne sert à rien à 50 m de la voiture, mais indique très bien la
+         * direction à 2 km. La précision demandée dépend donc de la distance qui reste.
+         */
+        fun canGuide(accuracyMeters: Float, distanceMeters: Float): Boolean =
+            accuracyMeters <= maxOf(MAX_USABLE_METERS, distanceMeters / 3f)
 
         private const val EARTH_RADIUS = 6_371_000.0
 

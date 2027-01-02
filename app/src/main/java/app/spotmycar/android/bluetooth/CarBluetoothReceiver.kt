@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.IntentCompat
 import app.spotmycar.android.data.AppSettings
-import app.spotmycar.android.data.LocationSource
 import app.spotmycar.android.data.PendingParking
 import app.spotmycar.android.location.Barometer
 import app.spotmycar.android.location.DeviceCheck
@@ -49,6 +48,15 @@ class CarBluetoothReceiver : BroadcastReceiver() {
             connected -> BluetoothLog.Outcome.RECONNECTED
             else -> BluetoothLog.Outcome.WAITING
         }
+        val now = System.currentTimeMillis()
+        val waiting = PendingParking.current(appContext)?.takeIf { it.state == PendingParking.State.WAITING }
+        if (isCar) CarLink.onSignal(connected)
+        if (outcome == BluetoothLog.Outcome.WAITING && waiting != null &&
+            ParkingDecision.isSameCut(waiting.disconnectedAt, now)
+        ) {
+            // Une autre liaison de la même voiture vient de tomber : la première coupure fait foi.
+            return
+        }
         BluetoothLog.recordEvent(appContext, connected, name, outcome)
         if (settings.testMode) Notifier.showTestEvent(appContext, connected, name, outcome)
 
@@ -56,28 +64,36 @@ class CarBluetoothReceiver : BroadcastReceiver() {
             // De retour dans la voiture : la coupure précédente n'était pas un stationnement
             // (ou on repart). Une place déjà enregistrée n'est pas touchée.
             if (PendingParking.current(appContext) != null) PendingParking.clear(appContext)
+            ParkingFixService.stop(appContext)
             return
         }
         if (outcome != BluetoothLog.Outcome.WAITING) return
 
-        val disconnectedAt = System.currentTimeMillis()
+        val disconnectedAt = now
+        // D'abord noter la coupure, ensuite chercher : rien n'est perdu si le téléphone arrête l'app.
+        PendingParking.start(appContext, disconnectedAt)
+        ParkingFixService.start(appContext, disconnectedAt)
         // Obtenir la position prend quelques secondes : on demande au système de patienter.
         val pending = goAsync()
         val locationOn = DeviceCheck.isLocationOn(appContext)
         LocationFetcher.fetch(appContext, FETCH_TIMEOUT_MILLIS) { fix ->
-            BluetoothLog.recordPosition(
-                appContext,
-                when {
-                    fix?.source == LocationSource.GPS -> BluetoothLog.Position.GPS
-                    fix != null -> BluetoothLog.Position.LAST_KNOWN
-                    !locationOn -> BluetoothLog.Position.NONE_LOCATION_OFF
-                    else -> BluetoothLog.Position.NONE
-                },
-            )
+            PendingParking.offer(appContext, disconnectedAt, fix)
+            if (PendingParking.current(appContext)?.fix == null) {
+                BluetoothLog.recordPosition(
+                    appContext,
+                    when {
+                        !locationOn -> BluetoothLog.Position.NONE_LOCATION_OFF
+                        !LocationFetcher.hasBackgroundPermission(appContext) -> BluetoothLog.Position.NONE_NO_BACKGROUND
+                        else -> BluetoothLog.Position.NONE
+                    },
+                )
+            } else {
+                BluetoothLog.recordBestPosition(appContext, disconnectedAt)
+            }
             // Le baromètre (s'il existe) : une seconde de plus, pour estimer l'étage au retour.
             Barometer.readOnce(appContext, PRESSURE_TIMEOUT_MILLIS) { pressure ->
                 try {
-                    PendingParking.start(appContext, disconnectedAt, fix, pressure)
+                    PendingParking.offer(appContext, disconnectedAt, fix = null, pressureHpa = pressure)
                 } finally {
                     pending.finish()
                 }

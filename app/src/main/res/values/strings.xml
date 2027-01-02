@@ -313,7 +313,7 @@
     <string name="notification_ask_new">New spot</string>
     <string name="notification_ask_keep">Keep saved spot</string>
     <string name="guide_compass_calibrate">Compass disturbed: move your phone in a figure 8</string>
-    <string name="guide_entrance_only">Saved position: the car park entrance. Then follow the level.</string>
+    <string name="guide_entrance_only">Approximate position (often the car park entrance). Then follow the level.</string>
     <string name="notification_test_title">Bluetooth test</string>
     <string name="notification_test_disconnected">%1$s disconnected. %2$s</string>
     <string name="notification_test_connected">%1$s connected. %2$s</string>
@@ -341,4 +341,13 @@
     <string name="bt_log_position_entrance">Position: the last one known (often the car park entrance).</string>
     <string name="bt_log_position_off">Position: none, location was turned off. Without it, no map when you come back.</string>
     <string name="bt_log_position_none">Position: none, no GPS signal here.</string>
+    <string name="guide_searching">Looking for your position. If nothing comes, move to open air for a moment.</string>
+    <string name="guide_location_off">Your phone\'s location is off: no distance and no arrow without it.</string>
+    <string name="guide_not_precise">Only approximate location is allowed. Allow precise location to be guided.</string>
+    <string name="guide_allow_precise">Allow precise location</string>
+    <string name="guide_car_near">Car Bluetooth detected: it is very close</string>
+    <string name="guide_spot_outdated">The car has been used since: this spot may be the old one.</string>
+    <string name="notification_locating">Noting where the car is…</string>
+    <string name="bt_log_position_no_background">Position: none, location is not set to \"Allow all the time\".</string>
+    <string name="bt_log_check_connected">Check at %1$s: the car was still connected, ignored.</string>
 </resources>

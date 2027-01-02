@@ -2,6 +2,7 @@ package app.spotmycar.android.notify
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -29,6 +30,26 @@ object Notifier {
     private const val NOTIFICATION_SAVED = 1001
     private const val NOTIFICATION_ASK = 1002
     private const val NOTIFICATION_TEST = 1003
+
+    const val NOTIFICATION_LOCATING = 1004
+    private const val CHANNEL_LOCATING = "parking_locating"
+
+    /** Pendant les quelques secondes de GPS qui suivent la coupure : discrète, sans son. */
+    fun locating(context: Context): Notification {
+        context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_LOCATING,
+                context.getString(R.string.notification_locating),
+                NotificationManager.IMPORTANCE_LOW,
+            ),
+        )
+        return NotificationCompat.Builder(context, CHANNEL_LOCATING)
+            .setSmallIcon(R.drawable.ic_stat_pin)
+            .setColor(Smc.Blue.toArgb())
+            .setContentTitle(context.getString(R.string.notification_locating))
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+    }
 
     fun canNotify(context: Context): Boolean {
         val permissionOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||

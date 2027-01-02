@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import app.spotmycar.android.bluetooth.ParkingCommitReceiver
 import app.spotmycar.android.bluetooth.ParkingDecision
+import app.spotmycar.android.bluetooth.ParkingFix
 import app.spotmycar.android.notify.Notifier
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,7 +37,7 @@ object PendingParking {
         /** La place telle qu'elle sera enregistrée si on la garde. */
         fun toSpot(): ParkingSpot {
             val spot = ParkingSpot(savedAt = disconnectedAt, auto = true, pressureHpa = pressureHpa)
-            return if (fix != null) spot.withFix(fix) else spot
+            return if (fix != null) spot.withFix(ParkingFix.asParked(fix, disconnectedAt)) else spot
         }
     }
 
@@ -47,6 +48,7 @@ object PendingParking {
     private const val K_LNG = "lng"
     private const val K_ACCURACY = "accuracy"
     private const val K_SOURCE = "source"
+    private const val K_TAKEN_AT = "taken_at"
     private const val K_PRESSURE = "pressure"
     private const val REQUEST_COMMIT = 301
 
@@ -69,15 +71,49 @@ object PendingParking {
         return state.value
     }
 
-    /** La voiture vient de couper le Bluetooth : on note tout et on programme la vérification. */
+    /**
+     * La voiture vient de couper le Bluetooth : on le note et on programme la vérification
+     * **avant** de chercher la position. Si le téléphone arrête l'app pendant la recherche, la
+     * coupure n'est pas perdue ; si la voiture se reconnecte pendant la recherche, elle est bien annulée.
+     */
     @Synchronized
-    fun start(context: Context, disconnectedAt: Long, fix: Fix?, pressureHpa: Float?) {
-        val pending = Pending(State.WAITING, disconnectedAt, fix, pressureHpa)
+    fun start(context: Context, disconnectedAt: Long) {
+        val pending = Pending(State.WAITING, disconnectedAt, fix = null, pressureHpa = null)
         write(prefs(context), pending)
         state.value = pending
         loaded = true
         Notifier.cancelAskNewSpot(context)
         schedule(context, disconnectedAt + confirmDelay(context))
+    }
+
+    /**
+     * Une position trouvée pour la coupure de [disconnectedAt] : gardée si elle est plus sûre que
+     * celle qu'on a. Ignorée si cette coupure a été annulée entre-temps.
+     */
+    @Synchronized
+    fun offer(context: Context, disconnectedAt: Long, fix: Fix?, pressureHpa: Float? = null) {
+        val now = current(context)
+        if (now != null && now.disconnectedAt == disconnectedAt) {
+            val better = now.copy(
+                fix = ParkingFix.best(now.fix, fix, disconnectedAt),
+                pressureHpa = now.pressureHpa ?: pressureHpa,
+            )
+            if (better == now) return
+            write(prefs(context), better)
+            state.value = better
+            return
+        }
+        // Place déjà enregistrée (« Find my car » a confirmé, ou position arrivée plus tard).
+        val error = fix?.let { ParkingFix.errorMeters(it, disconnectedAt) } ?: return
+        if (error > ParkingFix.MAX_ERROR_METERS) return
+        ParkingStore.update(context) { spot ->
+            val known = if (spot.hasCoordinates) spot.accuracyMeters ?: 0f else Float.MAX_VALUE
+            if (spot.auto && spot.savedAt == disconnectedAt && error < known) {
+                spot.withFix(ParkingFix.asParked(fix, disconnectedAt))
+            } else {
+                spot
+            }
+        }
     }
 
     /** La vérification a besoin de l'utilisateur. */
@@ -150,7 +186,13 @@ object PendingParking {
             LocationSource.GPS
         }
         val fix = if (lat != null && lng != null) {
-            Fix(lat, lng, prefs.getString(K_ACCURACY, null)?.toFloatOrNull(), source)
+            Fix(
+                lat,
+                lng,
+                prefs.getString(K_ACCURACY, null)?.toFloatOrNull(),
+                source,
+                takenAt = prefs.getLong(K_TAKEN_AT, 0L).takeIf { it > 0L },
+            )
         } else {
             null
         }
@@ -166,6 +208,7 @@ object PendingParking {
             .putString(K_LNG, pending.fix?.longitude?.toString())
             .putString(K_ACCURACY, pending.fix?.accuracyMeters?.toString())
             .putString(K_SOURCE, pending.fix?.source?.name)
+            .putLong(K_TAKEN_AT, pending.fix?.takenAt ?: 0L)
             .putString(K_PRESSURE, pending.pressureHpa?.toString())
             .apply()
     }
